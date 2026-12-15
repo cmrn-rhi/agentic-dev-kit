@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "ships": [
+    ".claude/commands/resume.md",
+    ".claude/commands/wrap-up.md",
+    ".claude/commands/sync-workflow.md",
+    ".claude/scripts/",
+    ".claude/skills/",
+    ".claude/templates/",
+    ".claude/settings.json",
+    ".claude/workflow-manifest.json",
+    ".gitignore",
+    "CLAUDE.md",
+    "README.md"
+  ],
+  "history": ["CHANGELOG.md", "docs/"],
+  "tooling": [".claude/commands/setup-repo.md", ".claude/setup/"]
+}
