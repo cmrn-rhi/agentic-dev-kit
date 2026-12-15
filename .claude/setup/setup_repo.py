@@ -5,6 +5,8 @@
 Usage:
     python .claude/setup/setup_repo.py check [--kit] [--root PATH]
     python .claude/setup/setup_repo.py list ships [--root PATH]
+    python .claude/setup/setup_repo.py remove-history [--root PATH]
+    python .claude/setup/setup_repo.py finish [--root PATH]
 
 Every tracked file is labeled by .claude/setup/kit-files.json as `ships`
 (stays in repos made from the template), `history` or `tooling` (kit-only,
@@ -19,6 +21,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +32,8 @@ LABELS: tuple[str, ...] = ("ships", "history", "tooling")
 SETUP_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = SETUP_DIR.parents[1]
 KIT_FOLDER_NAME = "agentic-dev-kit"
+KIT_HANDOFF_TITLE = "# Hand-off: agentic-dev-kit"
+KIT_HANDOFF_PATH = "docs/HANDOFF.md"
 
 sys.path.insert(0, str(DEFAULT_ROOT / ".claude" / "scripts"))
 from check_workflow_updates import normalize_repo_url  # noqa: E402
@@ -125,15 +132,117 @@ def _template_repo(root: Path) -> str:
 
 def is_kit_itself(root: Path) -> bool:
     """True when root is the agentic-dev-kit repo, so destructive steps must not run."""
+    if root.resolve().name == KIT_FOLDER_NAME:
+        return True
     origin = _origin_url(root)
     template = _template_repo(root)
     if origin and template:
         return normalize_repo_url(origin) == normalize_repo_url(template)
-    return root.resolve().name == KIT_FOLDER_NAME
+    return False
 
 
 def ships_list(root: Path, labels: dict[str, list[str]]) -> list[str]:
     return [p for p in tracked_files(root) if classify(p, labels) == "ships"]
+
+
+def has_kit_handoff(root: Path) -> bool:
+    """True while docs/HANDOFF.md is still the kit's own (first 5 lines hold the kit title)."""
+    try:
+        with (root / KIT_HANDOFF_PATH).open(encoding="utf-8") as handle:
+            first = [handle.readline() for _ in range(5)]
+    except OSError:
+        return False
+    return any(line.strip() == KIT_HANDOFF_TITLE for line in first)
+
+
+def _unlink(path: Path) -> None:
+    try:
+        path.unlink()
+    except PermissionError:
+        path.chmod(stat.S_IWRITE)
+        path.unlink()
+
+
+def _rmtree_handler(func, path, _exc) -> None:  # noqa: ANN001
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+def _rmtree(path: Path) -> None:
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=_rmtree_handler)
+    else:
+        shutil.rmtree(path, onerror=_rmtree_handler)
+
+
+def _safe_target(root: Path, pattern: str) -> Path | None:
+    """Return root/pattern, or None if it is a symlink or resolves outside root.
+
+    Raises SetupError for absolute patterns or patterns containing '..'.
+    """
+    parts = pattern.replace("\\", "/").split("/")
+    if Path(pattern).is_absolute() or pattern.startswith("/") or ".." in parts:
+        raise SetupError(f"unsafe pattern in labels file: {pattern!r}")
+    target = root / pattern.rstrip("/")
+    if target.is_symlink():
+        return None
+    try:
+        target.resolve().relative_to(root.resolve())
+    except ValueError:
+        return None
+    return target
+
+
+def remove_history(root: Path, labels: dict[str, list[str]]) -> list[str]:
+    """Delete the kit's own history files; safe to rerun. Returns removed paths."""
+    if not has_kit_handoff(root):
+        return []
+    found: set[str] = set()
+    prefixes: list[str] = []
+    targets = [(pattern, _safe_target(root, pattern)) for pattern in labels["history"]]
+    for pattern, target in targets:
+        if target is None:
+            continue
+        if pattern.endswith("/"):
+            prefixes.append(pattern.rstrip("/"))
+            if target.is_dir():
+                found.update(p.relative_to(root).as_posix() for p in target.rglob("*") if not p.is_dir())
+        elif target.is_file():
+            found.add(pattern)
+    ordered = sorted(found - {KIT_HANDOFF_PATH})
+    if KIT_HANDOFF_PATH in found:
+        ordered.append(KIT_HANDOFF_PATH)
+    for rel in ordered:
+        _unlink(root / rel)
+    for prefix in prefixes:
+        base = root / prefix
+        if not base.is_dir():
+            continue
+        folders = sorted((p for p in base.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True)
+        for folder in [*folders, base]:
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+    return ordered
+
+
+def finish(root: Path, labels: dict[str, list[str]]) -> list[str]:
+    """Delete the setup tooling, .claude/setup/ last; missing paths are skipped."""
+    ordered = sorted(labels["tooling"], key=lambda p: p == ".claude/setup/")
+    targets = [(pattern, _safe_target(root, pattern)) for pattern in ordered]
+    removed: list[str] = []
+    for pattern, target in targets:
+        if target is None:
+            continue
+        if pattern.endswith("/"):
+            if target.is_dir():
+                _rmtree(target)
+                removed.append(pattern)
+        elif target.is_file():
+            _unlink(target)
+            removed.append(pattern)
+    return removed
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -149,6 +258,10 @@ def main(argv: list[str] | None = None) -> int:
     p_list = sub.add_parser("list", help="list tracked files by label")
     p_list.add_argument("label", choices=["ships"], help="label to list")
     p_list.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="repository root")
+    for name, text in (("remove-history", "delete the kit's own changelog and docs history"),
+                       ("finish", "delete the setup tooling, including this script")):
+        p_rm = sub.add_parser(name, help=text)
+        p_rm.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="repository root")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
@@ -171,6 +284,23 @@ def main(argv: list[str] | None = None) -> int:
             labels = load_labels(args.root / ".claude" / "setup" / "kit-files.json")
             for path in ships_list(args.root, labels):
                 print(path)
+            return 0
+        if args.command in ("remove-history", "finish"):
+            if is_kit_itself(args.root):
+                print("refused: this looks like agentic-dev-kit itself", file=sys.stderr)
+                return 2
+            labels_path = args.root / ".claude" / "setup" / "kit-files.json"
+            if args.command == "finish" and not (args.root / ".claude" / "setup").exists():
+                print("already finished")
+                return 0
+            labels = load_labels(labels_path)
+            try:
+                removed = (remove_history if args.command == "remove-history" else finish)(args.root, labels)
+            except OSError as exc:
+                raise SetupError(f"{exc}; fix the cause and run it again") from exc
+            for path in removed:
+                print(f"removed {path}")
+            print(f"{len(removed)} removed")
             return 0
     except SetupError as exc:
         print(f"error: {exc}", file=sys.stderr)

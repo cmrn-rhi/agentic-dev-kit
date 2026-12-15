@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -21,13 +22,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from setup_repo import (  # noqa: E402
     DEFAULT_ROOT,
     SETUP_DIR,
+    KIT_HANDOFF_TITLE,
     SetupError,
     check,
     classify,
+    finish,
+    has_kit_handoff,
     is_kit_itself,
     load_labels,
     main,
     matches,
+    remove_history,
     ships_list,
 )
 
@@ -37,6 +42,29 @@ KIT_MANIFEST = DEFAULT_ROOT / ".claude" / "workflow-manifest.json"
 
 def git(root: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+
+def make_template_copy(tmp: Path, name: str = "project-x") -> Path:
+    root = tmp / name
+    root.mkdir()
+    git(root, "init")
+    files = {
+        "CHANGELOG.md": "# Changelog\n",
+        "docs/decisions.tsv": "id\n",
+        "docs/superpowers/specs/a.md": "spec\n",
+        "docs/HANDOFF.md": f"<!-- version 1 -->\n{KIT_HANDOFF_TITLE}\n",
+        "README.md": "readme\n",
+        ".claude/commands/setup-repo.md": "cmd\n",
+        ".claude/setup/setup_repo.py": "# dummy\n",
+    }
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    shutil.copy(KIT_FILES, root / ".claude" / "setup" / "kit-files.json")
+    shutil.copy(KIT_MANIFEST, root / ".claude" / "workflow-manifest.json")
+    git(root, "add", ".")
+    return root
 
 
 class SetupRepoTests(unittest.TestCase):
@@ -151,6 +179,141 @@ class SetupRepoTests(unittest.TestCase):
         self.assertNotIn("CHANGELOG.md", lines)
         self.assertNotIn(".claude/setup/setup_repo.py", lines)
         self.assertEqual(lines, ships_list(DEFAULT_ROOT, load_labels(KIT_FILES)))
+
+    def test_is_kit_itself_fork_folder_name(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            fork = self._make_repo(Path(tmp), "agentic-dev-kit", "https://github.com/someone/fork.git")
+            self.assertTrue(is_kit_itself(fork))
+
+    def test_has_kit_handoff(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            self.assertTrue(has_kit_handoff(root))
+            (root / "docs" / "HANDOFF.md").write_text("# Hand-off: project-x\n", encoding="utf-8")
+            self.assertFalse(has_kit_handoff(root))
+            (root / "docs" / "HANDOFF.md").unlink()
+            self.assertFalse(has_kit_handoff(root))
+
+    def test_remove_history_removes_kit_history(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            removed = remove_history(root, load_labels(KIT_FILES))
+            self.assertEqual(removed[-1], "docs/HANDOFF.md")
+            self.assertIn("CHANGELOG.md", removed)
+            self.assertFalse((root / "CHANGELOG.md").exists())
+            self.assertFalse((root / "docs").exists())
+            self.assertTrue((root / "README.md").exists())
+            self.assertTrue((root / ".claude" / "setup").is_dir())
+
+    def test_remove_history_untracked_docs_file(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            (root / "docs" / "notes.txt").write_text("n", encoding="utf-8")
+            remove_history(root, load_labels(KIT_FILES))
+            self.assertFalse((root / "docs" / "notes.txt").exists())
+
+    def test_remove_history_keeps_project_handoff(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            (root / "docs" / "HANDOFF.md").write_text("# Hand-off: project-x\n", encoding="utf-8")
+            self.assertEqual(remove_history(root, load_labels(KIT_FILES)), [])
+            self.assertTrue((root / "docs" / "decisions.tsv").exists())
+            self.assertTrue((root / "docs" / "superpowers" / "specs" / "a.md").exists())
+            self.assertTrue((root / "CHANGELOG.md").exists())
+
+    def test_remove_history_rerun_after_interruption(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            (root / "CHANGELOG.md").unlink()
+            (root / "docs" / "decisions.tsv").unlink()
+            labels = load_labels(KIT_FILES)
+            self.assertTrue(remove_history(root, labels))
+            self.assertFalse((root / "docs").exists())
+            self.assertEqual(remove_history(root, labels), [])
+
+    def test_finish_removes_tooling_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            labels = load_labels(KIT_FILES)
+            removed = finish(root, labels)
+            self.assertEqual(removed[-1], ".claude/setup/")
+            self.assertFalse((root / ".claude" / "commands" / "setup-repo.md").exists())
+            self.assertFalse((root / ".claude" / "setup").exists())
+            self.assertTrue((root / "README.md").exists())
+            self.assertEqual(finish(root, labels), [])
+
+    def test_main_finish_already_finished(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["finish", "--root", str(root)]), 0)
+                self.assertEqual(main(["finish", "--root", str(root)]), 0)
+            self.assertIn("already finished", out.getvalue())
+
+    def test_main_removal_commands_run_in_copy(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["remove-history", "--root", str(root)]), 0)
+                self.assertEqual(main(["finish", "--root", str(root)]), 0)
+            self.assertIn("CHANGELOG.md", out.getvalue())
+            self.assertFalse((root / ".claude" / "setup").exists())
+
+    def test_main_refuses_in_kit(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            git(root, "remote", "add", "origin", "https://github.com/cmrn-rhi/agentic-dev-kit")
+            for command in ("remove-history", "finish"):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main([command, "--root", str(root)]), 2)
+                self.assertIn("refused: this looks like agentic-dev-kit itself", err.getvalue())
+            for rel in ("CHANGELOG.md", "docs/HANDOFF.md", ".claude/setup/setup_repo.py", ".claude/commands/setup-repo.md"):
+                self.assertTrue((root / rel).exists(), rel)
+
+    def test_unsafe_patterns_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("keep", encoding="utf-8")
+            for bad in (str(outside), "../outside.txt", "docs/../../outside.txt"):
+                labels = {"ships": [], "history": [bad], "tooling": [bad]}
+                with self.assertRaises(SetupError):
+                    remove_history(root, labels)
+                with self.assertRaises(SetupError):
+                    finish(root, labels)
+            self.assertTrue(outside.exists())
+
+    def test_symlinked_docs_outside_root_untouched(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            outside = Path(tmp) / "outside"
+            outside.mkdir()
+            (outside / "keep.txt").write_text("keep", encoding="utf-8")
+            shutil.rmtree(root / "docs")
+            (root / "docs").mkdir()
+            (root / "docs" / "HANDOFF.md").write_text(f"{KIT_HANDOFF_TITLE}\n", encoding="utf-8")
+            shutil.copy(root / "docs" / "HANDOFF.md", outside / "HANDOFF.md")
+            shutil.rmtree(root / "docs")
+            try:
+                os.symlink(outside, root / "docs", target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks not available")
+            remove_history(root, load_labels(KIT_FILES))
+            self.assertTrue((outside / "keep.txt").exists())
+            self.assertTrue((outside / "HANDOFF.md").exists())
+
+    def test_main_delete_failure_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            err = io.StringIO()
+            with mock.patch.object(Path, "unlink", side_effect=PermissionError("locked")):
+                with mock.patch.object(Path, "chmod"):
+                    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(main(["remove-history", "--root", str(root)]), 2)
+            self.assertIn("run it again", err.getvalue())
 
 
 if __name__ == "__main__":
