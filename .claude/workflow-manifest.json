@@ -37,7 +37,8 @@
       "version": "1.0.0",
       "updated": "2026-12-15",
       "files": [
-        ".claude/scripts/check_workflow_updates.py"
+        ".claude/scripts/check_workflow_updates.py",
+        ".claude/scripts/tests/test_check_workflow_updates.py"
       ]
     },
     "skills/evidence-snapshots": {

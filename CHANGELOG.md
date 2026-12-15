@@ -22,4 +22,6 @@ and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 - Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.
 - `/setup-repo` command and `adopt-repo` instructions for setting up a new repo from the template or adopting the kit in an existing one. Both are kit-only (not in `workflow-manifest.json`); `/setup-repo` removes itself and `.claude/setup/` when finished.
 - `.claude/setup/kit-files.json` (labels every kit file `ships`, `history` or `tooling`) and `setup_repo.py` (check, list, remove-history, finish) with unit tests.
+- Components skipped or kept during adoption are recorded in `workflow-manifest.json` at the kit's version with `"skipped": true`. The startup update check ignores them; `/sync-workflow` lists them separately ("skipped locally; newer upstream") so you can opt in, and clears the mark when you sync one.
+- `setup_repo.py list history` prints the files `remove-history` would delete; `/setup-repo` shows them for confirmation. `remove-history` never follows symlinks or junctions.
 - README: Commands, Starting a new repository, and Adopting the kit in an existing repository sections.

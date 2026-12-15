@@ -18,7 +18,8 @@ Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and tr
 
 3. **Compare versions & present changelog:**
    - Display a compact comparison table of every component that is newer or new upstream (`component`, `installed`, `upstream`, `updated`).
-   - If everything is already up to date, report that and stop.
+   - Components whose local manifest entry has `"skipped": true` (the user skipped them or kept their own copy) are listed in a separate group, "skipped locally; newer upstream", so the user can still opt in. Never pre-select them.
+   - If nothing is newer upstream, including skipped components, report that and stop.
    - Show the relevant `CHANGELOG.md` entries covering the versions between installed and upstream.
    - If `$ARGUMENTS` names a specific component, highlight that one; otherwise ask the user which components to update (all or a subset) and wait for explicit approval.
 
@@ -30,7 +31,7 @@ Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and tr
    - Never write to a path outside `.claude/`, and never to a project-owned file listed above, even if an upstream `files` array names one; report it to the user instead.
    - If `CHANGELOG.md` says a hook or setting changed, show the exact snippet to add to `.claude/settings.json` and ask before editing it.
    - Show a concise `git diff --stat` (and note any breaking/manual steps mentioned in `CHANGELOG.md`, such as optional `CLAUDE.md` additions — never edit `CLAUDE.md` automatically without asking).
-   - Update the synced component entries in `.claude/workflow-manifest.json` while preserving the local repo's `check_on_startup` setting and any repo-specific fields.
+   - Update the synced component entries in `.claude/workflow-manifest.json` (removing the `"skipped"` key from an entry when the user syncs that component) while preserving the local repo's `check_on_startup` setting and any repo-specific fields.
 
 5. **Draft the GitHub Desktop commit message:**
    - Draft a ready-to-paste commit message following `CLAUDE.md` conventions:

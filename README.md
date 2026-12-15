@@ -56,7 +56,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
    `follow ../agentic-dev-kit/.claude/setup/adopt-repo.md`
 3. Claude surveys your repo (`CLAUDE.md`, README, `.claude/`, `.gitignore`, handoff files, decision logs of any format, `LICENSE`, commit style) and shows what it found. It then walks through the kit's components one item at a time: `CLAUDE.md` and `.claude/settings.json` (merged, never replaced), `.gitignore` (append only), commands, skills, templates and scripts, decision logs (converted into a new file; the original stays), `HANDOFF.md` (seeded from what the survey found), `LICENSE` (only if absent), and `workflow-manifest.json`.
 4. For each item it states what you have, what the kit offers, and a proposal (add, merge, convert or skip), then waits for your decision. Nothing is overwritten without your approval; where files collide it shows the diff and defaults to keeping yours.
-5. Components you skip stay in `workflow-manifest.json` marked `"skipped": true`, so the update check does not report them as missing every session.
+5. Components you skip, or keep your own copy of, stay in `workflow-manifest.json` marked `"skipped": true`. The startup update check ignores them (no repeated nagging); `/sync-workflow` still lists them as "skipped locally; newer upstream" so you can opt in.
 6. Review the changed files and commit in **GitHub Desktop** using the drafted message.
 
 ## Daily session rhythm

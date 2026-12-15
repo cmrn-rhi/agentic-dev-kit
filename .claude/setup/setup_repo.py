@@ -5,6 +5,7 @@
 Usage:
     python .claude/setup/setup_repo.py check [--kit] [--root PATH]
     python .claude/setup/setup_repo.py list ships [--root PATH]
+    python .claude/setup/setup_repo.py list history [--root PATH]
     python .claude/setup/setup_repo.py remove-history [--root PATH]
     python .claude/setup/setup_repo.py finish [--root PATH]
 
@@ -13,8 +14,8 @@ Every tracked file is labeled by .claude/setup/kit-files.json as `ships`
 removed during setup). Files matching no label are `unlabeled` (the project's
 own files in a new repo; a maintainer error with --kit).
 
-Exit codes: 0 no problems, 1 problems found, 2 bad labels file, git failure
-or bad arguments.
+Exit codes: 0 no problems, 1 problems found, 2 bad labels file, git failure,
+bad arguments, refusal to run inside the kit itself, or a failed delete.
 """
 
 from __future__ import annotations
@@ -193,37 +194,79 @@ def _safe_target(root: Path, pattern: str) -> Path | None:
     return target
 
 
-def remove_history(root: Path, labels: dict[str, list[str]]) -> list[str]:
-    """Delete the kit's own history files; safe to rerun. Returns removed paths."""
+def _is_link(path: str | Path) -> bool:
+    """True for a symlink or a Windows reparse point (junction), which is_symlink() misses on 3.10."""
+    if os.path.islink(path):
+        return True
+    try:
+        attrs = getattr(os.lstat(path), "st_file_attributes", 0)
+    except OSError:
+        return False
+    return bool(attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def _history_paths(root: Path, labels: dict[str, list[str]]) -> tuple[list[str], list[Path]]:
+    """Files and folders that remove-history would delete (files in delete order, folders deepest first).
+
+    Links (symlinks and junctions) found while walking are never followed and never
+    deleted: they are skipped, so nothing outside the repo can be reached through them.
+    Only paths that resolve under the repo root are returned.
+    """
     if not has_kit_handoff(root):
-        return []
+        return [], []
+    root_real = root.resolve()
+
+    def inside(path: Path) -> bool:
+        try:
+            path.resolve().relative_to(root_real)
+        except (ValueError, OSError):
+            return False
+        return True
+
     found: set[str] = set()
-    prefixes: list[str] = []
-    targets = [(pattern, _safe_target(root, pattern)) for pattern in labels["history"]]
-    for pattern, target in targets:
+    folders: list[Path] = []
+    for pattern in labels["history"]:
+        target = _safe_target(root, pattern)
         if target is None:
             continue
         if pattern.endswith("/"):
-            prefixes.append(pattern.rstrip("/"))
-            if target.is_dir():
-                found.update(p.relative_to(root).as_posix() for p in target.rglob("*") if not p.is_dir())
-        elif target.is_file():
+            if not target.is_dir() or _is_link(target):
+                continue
+            folders.append(target)
+            for dirpath, dirnames, filenames in os.walk(target):
+                dirnames[:] = [d for d in dirnames if not _is_link(os.path.join(dirpath, d))]
+                for d in dirnames:
+                    sub = Path(dirpath) / d
+                    if inside(sub):
+                        folders.append(sub)
+                for name in filenames:
+                    file = Path(dirpath) / name
+                    if inside(file) and not _is_link(file):
+                        found.add(file.relative_to(root).as_posix())
+        elif target.is_file() and not _is_link(target) and inside(target):
             found.add(pattern)
     ordered = sorted(found - {KIT_HANDOFF_PATH})
     if KIT_HANDOFF_PATH in found:
         ordered.append(KIT_HANDOFF_PATH)
+    folders = sorted(set(folders), key=lambda p: len(p.parts), reverse=True)
+    return ordered, folders
+
+
+def list_history(root: Path, labels: dict[str, list[str]]) -> list[str]:
+    """Read-only: the files remove-history would delete right now."""
+    return _history_paths(root, labels)[0]
+
+
+def remove_history(root: Path, labels: dict[str, list[str]]) -> list[str]:
+    """Delete the kit's own history files; safe to rerun. Returns removed paths."""
+    ordered, folders = _history_paths(root, labels)
     for rel in ordered:
         _unlink(root / rel)
-    for prefix in prefixes:
-        base = root / prefix
-        if not base.is_dir():
-            continue
-        folders = sorted((p for p in base.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True)
-        for folder in [*folders, base]:
-            try:
-                folder.rmdir()
-            except OSError:
-                pass
+    for folder in folders:
+        try:
+            folder.rmdir()
+        except OSError:
+            pass
     return ordered
 
 
@@ -256,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--kit", action="store_true", help="kit maintainer mode: unlabeled files are problems")
     p_check.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="repository root")
     p_list = sub.add_parser("list", help="list tracked files by label")
-    p_list.add_argument("label", choices=["ships"], help="label to list")
+    p_list.add_argument("label", choices=["ships", "history"], help="label to list")
     p_list.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="repository root")
     for name, text in (("remove-history", "delete the kit's own changelog and docs history"),
                        ("finish", "delete the setup tooling, including this script")):
@@ -282,7 +325,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if problems else 0
         if args.command == "list":
             labels = load_labels(args.root / ".claude" / "setup" / "kit-files.json")
-            for path in ships_list(args.root, labels):
+            paths = ships_list(args.root, labels) if args.label == "ships" else list_history(args.root, labels)
+            for path in paths:
                 print(path)
             return 0
         if args.command in ("remove-history", "finish"):

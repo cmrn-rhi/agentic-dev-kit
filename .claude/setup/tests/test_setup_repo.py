@@ -29,6 +29,7 @@ from setup_repo import (  # noqa: E402
     finish,
     has_kit_handoff,
     is_kit_itself,
+    list_history,
     load_labels,
     main,
     matches,
@@ -65,6 +66,27 @@ def make_template_copy(tmp: Path, name: str = "project-x") -> Path:
     shutil.copy(KIT_MANIFEST, root / ".claude" / "workflow-manifest.json")
     git(root, "add", ".")
     return root
+
+
+def make_dir_link(link: Path, target: Path) -> bool:
+    """Create a directory symlink, or a junction on Windows; False if neither works."""
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return True
+    except (OSError, NotImplementedError):
+        pass
+    if os.name == "nt":
+        proc = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], capture_output=True)
+        return proc.returncode == 0 and link.exists()
+    return False
+
+
+def drop_link(link: Path) -> None:
+    """Remove a link without touching its target (a junction needs rmdir)."""
+    try:
+        os.rmdir(link)
+    except OSError:
+        link.unlink()
 
 
 class SetupRepoTests(unittest.TestCase):
@@ -297,13 +319,50 @@ class SetupRepoTests(unittest.TestCase):
             (root / "docs" / "HANDOFF.md").write_text(f"{KIT_HANDOFF_TITLE}\n", encoding="utf-8")
             shutil.copy(root / "docs" / "HANDOFF.md", outside / "HANDOFF.md")
             shutil.rmtree(root / "docs")
+            if not make_dir_link(root / "docs", outside):
+                self.skipTest("neither symlinks nor junctions available")
             try:
-                os.symlink(outside, root / "docs", target_is_directory=True)
-            except (OSError, NotImplementedError):
-                self.skipTest("symlinks not available")
-            remove_history(root, load_labels(KIT_FILES))
-            self.assertTrue((outside / "keep.txt").exists())
-            self.assertTrue((outside / "HANDOFF.md").exists())
+                remove_history(root, load_labels(KIT_FILES))
+                self.assertTrue((outside / "keep.txt").exists())
+                self.assertTrue((outside / "HANDOFF.md").exists())
+            finally:
+                drop_link(root / "docs")
+
+    def test_remove_history_nested_junction_outside_untouched(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            outside = Path(tmp) / "outside"
+            outside.mkdir()
+            (outside / "precious.txt").write_text("keep", encoding="utf-8")
+            if not make_dir_link(root / "docs" / "link", outside):
+                self.skipTest("neither symlinks nor junctions available")
+            try:
+                labels = load_labels(KIT_FILES)
+                listed = list_history(root, labels)
+                removed = remove_history(root, labels)
+                self.assertFalse([p for p in removed + listed if p.startswith("docs/link")])
+                self.assertTrue((outside / "precious.txt").exists())
+                self.assertFalse((root / "docs" / "HANDOFF.md").exists())
+                self.assertFalse((root / "docs" / "decisions.tsv").exists())
+            finally:
+                drop_link(root / "docs" / "link")
+
+    def test_list_history_names_actual_files_and_is_read_only(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            (root / "docs" / "mine.md").write_text("mine\n", encoding="utf-8")
+            labels = load_labels(KIT_FILES)
+            listed = list_history(root, labels)
+            self.assertIn("docs/mine.md", listed)
+            self.assertIn("CHANGELOG.md", listed)
+            self.assertEqual(listed[-1], "docs/HANDOFF.md")
+            self.assertTrue((root / "docs" / "mine.md").exists())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["list", "history", "--root", str(root)]), 0)
+            self.assertEqual(out.getvalue().split(), listed)
+            remove_history(root, labels)
+            self.assertEqual(list_history(root, labels), [])
 
     def test_main_delete_failure_exits_2(self) -> None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

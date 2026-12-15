@@ -220,12 +220,13 @@ Started from a session in the target repo:
      merge. Nothing is overwritten without approval of that item.
    - decision logs: convert with the decision-log skill's conversion procedure.
    - `HANDOFF.md`: create from the template, seeded from what the survey found.
-   - manifest: copy, then (my calls) keep entries for components the user skipped at
-     the kit's current version with `"skipped": true` (removing them would make the
-     update check report them as NEW every session; a later kit release of a skipped
-     component is offered once, which is acceptable); and set the version of a component whose
-     existing copy was kept or merged to `0.0.0`, so the update check offers the kit's
-     version later instead of treating the old copy as current.
+   - manifest (user, 2026-12-15, after final review): copy, then record components the
+     user skipped, and components whose existing copy was kept, at the kit's current
+     version with `"skipped": true`; record merged components at the kit's version.
+     The startup update check ignores entries marked `"skipped"` (otherwise it would
+     report them every session); `/sync-workflow` lists them separately ("skipped
+     locally; newer upstream") so the user can still opt in, and removes the mark when
+     the user syncs one. Versions stay 1.0.0 until the first stable release.
    - LICENSE: ask only if the repo has none.
 4. Never copy kit-only files. Draft a commit message
    (`chore(workflow): adopt agentic-dev-kit`; scope per that repo's convention).

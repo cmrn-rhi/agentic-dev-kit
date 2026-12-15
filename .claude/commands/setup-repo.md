@@ -20,7 +20,8 @@ For each item that is already written, ask: keep it or rewrite it? Never overwri
 
 1. **Check and clear the kit's history:**
    - Run `python .claude/setup/setup_repo.py check`. If it exits non-zero, stop. (It prints only counts, not file names.)
-   - If the kit's `docs/HANDOFF.md` (title `# Hand-off: agentic-dev-kit`) is present, this is a first run. Tell the user in plain words, from the `history` and `tooling` lists in `.claude/setup/kit-files.json`: the kit's own history will be removed now (`CHANGELOG.md` and everything in `docs/`: the kit's handoff, decision log, Evidence Snapshots, specs and plans), and the setup tooling (`.claude/setup/` and this command) will be removed at the very end. Ask the user to confirm before removing anything. If they say no, stop.
+   - Run `python .claude/setup/setup_repo.py list history`: the exact files `remove-history` would delete right now.
+   - If the kit's `docs/HANDOFF.md` (title `# Hand-off: agentic-dev-kit`) is present, this is a first run. Tell the user in plain words, from the `history` and `tooling` lists in `.claude/setup/kit-files.json`: the kit's own history will be removed now (`CHANGELOG.md` and everything in `docs/`: the kit's handoff, decision log, Evidence Snapshots, specs and plans), and the setup tooling (`.claude/setup/` and this command) will be removed at the very end. Show the exact paths from `list history` (so any files the user added under `docs/` are named) and ask the user to confirm before removing anything. If they say no, stop.
    - Then run `python .claude/setup/setup_repo.py remove-history`.
    - If the kit's `docs/HANDOFF.md` is gone, this is a rerun. Say plainly that the project's own `docs/` files are not touched and `remove-history` has nothing left to do (it is a harmless no-op; run it or skip it). If `.claude/setup/` is missing, setup already finished: only the commit message (step 10) is left.
 
@@ -38,7 +39,7 @@ For each item that is already written, ask: keep it or rewrite it? Never overwri
 
 8. **Update check:** ask whether to keep the startup update check (it looks at the kit's GitHub page for newer workflow files when a session starts). Set `check_on_startup` in `.claude/workflow-manifest.json` to `true` or `false` accordingly, editing only that value.
 
-9. **Finish:** run `python .claude/setup/setup_repo.py finish`. This removes the setup tooling, including this command, and is always the last file change - make no edits after it.
+9. **Finish:** run `python .claude/setup/setup_repo.py finish`. This removes the setup tooling, including this command, and is always the last file change - make no edits after it. If `finish` fails partway (for example a locked file), this command file may already be gone: tell the user to fix the cause and rerun `python .claude/setup/setup_repo.py finish` directly.
 
 10. **Commit message:** draft a GitHub Desktop commit message and present it as a copy-paste block:
     - **Summary:** `chore: set up repo from agentic-dev-kit`

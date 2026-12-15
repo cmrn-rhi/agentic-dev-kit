@@ -70,6 +70,8 @@ def compare_components(local: dict, remote: dict) -> list[str]:
         if name not in local_comps:
             updates.append(f"- {name}: NEW ({r_ver}, updated {r_upd})")
             continue
+        if local_comps[name].get("skipped"):
+            continue  # user skipped or kept their own copy; /sync-workflow still lists it
         l_ver = str(local_comps[name].get("version", "0.0.0"))
         if parse_semver(r_ver) > parse_semver(l_ver):
             updates.append(f"- {name}: {l_ver} -> {r_ver} (updated {r_upd})")
