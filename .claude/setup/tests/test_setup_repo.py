@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import shutil
 import subprocess
 import sys
@@ -23,12 +24,15 @@ from setup_repo import (  # noqa: E402
     SetupError,
     check,
     classify,
+    is_kit_itself,
     load_labels,
     main,
     matches,
+    ships_list,
 )
 
 KIT_FILES = SETUP_DIR / "kit-files.json"
+KIT_MANIFEST = DEFAULT_ROOT / ".claude" / "workflow-manifest.json"
 
 
 def git(root: Path, *args: str) -> None:
@@ -79,6 +83,74 @@ class SetupRepoTests(unittest.TestCase):
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 self.assertEqual(main(["check", "--root", str(root)]), 2)
+
+    def test_load_labels_missing_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "kit-files.json"
+            path.write_text('{"ships": [], "history": []}', encoding="utf-8")
+            with self.assertRaises(SetupError):
+                load_labels(path)
+
+    def test_check_kit_end_to_end_unlabeled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init")
+            (root / "LICENSE").write_text("x", encoding="utf-8")
+            (root / ".claude" / "setup").mkdir(parents=True)
+            shutil.copy(KIT_FILES, root / ".claude" / "setup" / "kit-files.json")
+            git(root, "add", "LICENSE", ".claude/setup/kit-files.json")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main(["check", "--kit", "--root", str(root)])
+            self.assertEqual(code, 1)
+            self.assertIn("LICENSE: not labeled", out.getvalue())
+            self.assertIn("2 files:", out.getvalue())
+            self.assertIn("unlabeled 1", out.getvalue())
+            self.assertIn("1 problems", out.getvalue())
+
+    def _make_repo(self, parent: Path, name: str, origin: str | None, manifest: bool = True) -> Path:
+        root = parent / name
+        root.mkdir()
+        git(root, "init")
+        if manifest:
+            (root / ".claude").mkdir()
+            shutil.copy(KIT_MANIFEST, root / ".claude" / "workflow-manifest.json")
+        if origin:
+            git(root, "remote", "add", "origin", origin)
+        return root
+
+    def test_is_kit_itself_real_kit(self) -> None:
+        self.assertTrue(is_kit_itself(DEFAULT_ROOT))
+
+    def test_is_kit_itself_by_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            kit = self._make_repo(Path(tmp), "project-x", "https://github.com/cmrn-rhi/agentic-dev-kit")
+            self.assertTrue(is_kit_itself(kit))
+        with tempfile.TemporaryDirectory() as tmp:
+            other = self._make_repo(Path(tmp), "project-x", "https://github.com/someone/project-x.git")
+            self.assertFalse(is_kit_itself(other))
+
+    def test_is_kit_itself_no_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertTrue(is_kit_itself(self._make_repo(Path(tmp), "agentic-dev-kit", None, manifest=False)))
+            self.assertFalse(is_kit_itself(self._make_repo(Path(tmp), "project-x", None, manifest=False)))
+
+    def test_list_ships_from_other_cwd(self) -> None:
+        old = Path.cwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    code = main(["list", "ships"])
+            finally:
+                os.chdir(old)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(code, 0)
+        self.assertIn(".claude/commands/resume.md", lines)
+        self.assertNotIn("CHANGELOG.md", lines)
+        self.assertNotIn(".claude/setup/setup_repo.py", lines)
+        self.assertEqual(lines, ships_list(DEFAULT_ROOT, load_labels(KIT_FILES)))
 
 
 if __name__ == "__main__":
