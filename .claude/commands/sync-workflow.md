@@ -4,7 +4,7 @@ argument-hint: "[component-name]"
 ---
 <!-- version: 1.0.0 | updated: 2026-12-15 -->
 
-Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and transparently. **Never run `git commit` or `git push`**, and **never overwrite** project-owned files (`CLAUDE.md`, `README.md`, `HANDOFF.md`, or existing `evidence-snapshots/`).
+Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and transparently. **Never run `git commit` or `git push`**, and **never overwrite** project-owned files (`CLAUDE.md`, `README.md`, `HANDOFF.md`, `.claude/settings.json`, `.claude/settings.local.json`, or existing `evidence-snapshots/`).
 
 ## Steps
 
@@ -14,7 +14,7 @@ Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and tr
 
 2. **Read local manifest & fetch upstream state:**
    - Read `.claude/workflow-manifest.json` (UTF-8) to get `template_raw_base_url`, `template_raw_manifest_url`, and installed component versions.
-   - Fetch the upstream `workflow-manifest.json` and `CHANGELOG.md` from `template_raw_base_url` (read-only HTTP GET). If offline or unreachable, report the error clearly and stop.
+   - Fetch the upstream `workflow-manifest.json` and `CHANGELOG.md` from `template_raw_base_url` (read-only HTTP GET, using the raw-download method in step 4). If offline or unreachable, report the error clearly and stop.
 
 3. **Compare versions & present changelog:**
    - Display a compact comparison table of every component that is newer or new upstream (`component`, `installed`, `upstream`, `updated`).
@@ -23,7 +23,12 @@ Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and tr
    - If `$ARGUMENTS` names a specific component, highlight that one; otherwise ask the user which components to update (all or a subset) and wait for explicit approval.
 
 4. **Apply approved updates only:**
-   - For each approved component, fetch every file listed in its upstream `files` array from `template_raw_base_url` and write it as UTF-8 (no BOM, LF line endings) to the matching local path.
+   - For each approved component, download every file listed in its upstream `files` array from `template_raw_base_url` to the matching local path **byte-for-byte**:
+     - Use a raw download, e.g. `curl -fsSL "<template_raw_base_url>/<path>" -o "<path>"`, or a short Python `urllib.request` script that writes the response bytes unchanged.
+     - **Never** use a web-fetch/browse tool that summarizes or reformats page content, and never retype file contents by hand: synced files must match upstream exactly.
+     - If any download fails, stop, report which file failed, and leave the manifest unchanged.
+   - Never write to a path outside `.claude/`, and never to a project-owned file listed above, even if an upstream `files` array names one; report it to the user instead.
+   - If `CHANGELOG.md` says a hook or setting changed, show the exact snippet to add to `.claude/settings.json` and ask before editing it.
    - Show a concise `git diff --stat` (and note any breaking/manual steps mentioned in `CHANGELOG.md`, such as optional `CLAUDE.md` additions — never edit `CLAUDE.md` automatically without asking).
    - Update the synced component entries in `.claude/workflow-manifest.json` while preserving the local repo's `check_on_startup` setting and any repo-specific fields.
 

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/scripts/check_workflow_updates.py"
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/scripts/check_workflow_updates.py\""
           }
         ]
       }

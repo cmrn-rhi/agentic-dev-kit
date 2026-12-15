@@ -20,7 +20,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | `.claude/skills/evidence-snapshots/` | Two-mode Capture and Roll-Up skill (`SKILL.md` + `references/snapshot-schema.md`) with versioned frontmatter. |
 | `.claude/workflow-manifest.json` | Tracks the upstream `agentic-dev-kit` URL and installed version/date of every component. |
 | `.claude/scripts/check_workflow_updates.py` | Opt-in, read-only `SessionStart` check that alerts you when `agentic-dev-kit` has newer component versions (3-second timeout, silent offline). |
-| `.claude/settings.json` | Registers the `SessionStart` update check hook. |
+| `.claude/settings.json` | Registers the `SessionStart` update check hook. Project-owned after setup: add your own permissions and hooks freely; `/sync-workflow` never overwrites it. |
 
 ## Quick start (using this template for a new repository)
 

@@ -25,8 +25,8 @@ Wrap up the current session or milestone cleanly. **Never run `git commit` or `g
 4. **Update `HANDOFF.md` (adaptive 1-commit / 2-commit handling):**
    - Keep `HANDOFF.md` compact (~60–80 lines max) and keep only the **last 3–5 entries** under `Recent Session Notes`.
    - **Adaptive commit-hash rule:**
-     - If **only** documentation/handoff/snapshot files are uncommitted (the user already committed code/data changes in GitHub Desktop), record the real `HEAD` short hash in `Last updated` with `Pending commit: no` (and use that real hash for any snapshot `related_commit`).
-     - If code or data changes are still uncommitted (single-commit flow), record `Base commit: <HEAD>` with `Pending commit: yes` (and leave any brand-new snapshot's `related_commit: uncommitted` so `/resume` can backfill it after commit).
+     - If **only** documentation/handoff/snapshot files are uncommitted (the user already committed code/data changes in GitHub Desktop), set `Commit:` to the real `HEAD` short hash with `Pending commit: no` (and use that real hash for any snapshot `related_commit`).
+     - If code or data changes are still uncommitted (single-commit flow), set `Commit:` to the current `HEAD` short hash (the base the pending changes sit on) with `Pending commit: yes` (and leave any brand-new snapshot's `related_commit: uncommitted` so `/resume` can backfill it after commit).
    - Refresh `Objective Status` with concrete observed counts (test pass/fail, strict check counts, open snapshot IDs, latest decision ID — never percentages), `Stage Checklist`, and `Next 1–3 Actions`.
 
 5. **Draft the GitHub Desktop commit message:**

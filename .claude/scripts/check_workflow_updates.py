@@ -13,7 +13,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-MANIFEST_PATH = Path(".claude/workflow-manifest.json")
+# Resolve paths from this file, not the working directory, so the check works
+# no matter which folder Claude Code was started from.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MANIFEST_PATH = REPO_ROOT / ".claude" / "workflow-manifest.json"
 TIMEOUT_SECONDS = 3
 
 
@@ -47,6 +50,7 @@ def is_template_repo_itself(template_repo: str) -> bool:
             encoding="utf-8",
             timeout=2,
             check=False,
+            cwd=REPO_ROOT,
         )
     except (OSError, subprocess.SubprocessError):
         return False
@@ -55,16 +59,33 @@ def is_template_repo_itself(template_repo: str) -> bool:
     return normalize_repo_url(proc.stdout) == normalize_repo_url(template_repo)
 
 
+def compare_components(local: dict, remote: dict) -> list[str]:
+    local_comps = local.get("components", {})
+    remote_comps = remote.get("components", {})
+
+    updates: list[str] = []
+    for name, r_info in sorted(remote_comps.items()):
+        r_ver = str(r_info.get("version", "0.0.0"))
+        r_upd = r_info.get("updated", "?")
+        if name not in local_comps:
+            updates.append(f"- {name}: NEW ({r_ver}, updated {r_upd})")
+            continue
+        l_ver = str(local_comps[name].get("version", "0.0.0"))
+        if parse_semver(r_ver) > parse_semver(l_ver):
+            updates.append(f"- {name}: {l_ver} -> {r_ver} (updated {r_upd})")
+    return updates
+
+
 def main() -> int:
     if not MANIFEST_PATH.is_file():
         return 0
 
     try:
         local = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):
         return 0
 
-    if not local.get("check_on_startup", False):
+    if not isinstance(local, dict) or not local.get("check_on_startup", False):
         return 0
 
     template_repo = (local.get("template_repo") or "").strip()
@@ -81,23 +102,14 @@ def main() -> int:
         )
         with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
             remote = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         # Fail silently when offline, rate-limited, or unreachable.
         return 0
 
-    local_comps = local.get("components", {})
-    remote_comps = remote.get("components", {})
-
-    updates: list[str] = []
-    for name, r_info in sorted(remote_comps.items()):
-        r_ver = str(r_info.get("version", "0.0.0"))
-        r_upd = r_info.get("updated", "?")
-        if name not in local_comps:
-            updates.append(f"- {name}: NEW ({r_ver}, updated {r_upd})")
-            continue
-        l_ver = str(local_comps[name].get("version", "0.0.0"))
-        if parse_semver(r_ver) > parse_semver(l_ver):
-            updates.append(f"- {name}: {l_ver} -> {r_ver} (updated {r_upd})")
+    try:
+        updates = compare_components(local, remote)
+    except Exception:  # noqa: BLE001 - an unexpected upstream shape must never break session start
+        return 0
 
     if updates:
         repo_label = template_repo or url

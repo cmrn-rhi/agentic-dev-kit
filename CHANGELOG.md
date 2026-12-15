@@ -14,6 +14,6 @@ and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 - `commands/wrap-up` (`1.0.0`): Session checkpoint/closeout with Git hygiene, decision log prompt, Evidence Snapshot trigger, adaptive GitHub Desktop commit drafting, and `/compact` vs `/clear` guidance.
 - `commands/sync-workflow` (`1.0.0`): Interactive updater for previewing `CHANGELOG.md` and syncing selected `.claude/` components from `agentic-dev-kit`.
 - `templates/handoff` (`1.0.0`): Compact `HANDOFF.template.md` using objective status metrics instead of percentages.
-- `scripts/check-workflow-updates` (`1.0.0`): Opt-in, read-only `SessionStart` hook (`check_workflow_updates.py` + `.claude/settings.json`) that alerts on newer upstream versions and stays silent offline or inside `agentic-dev-kit` itself.
+- `scripts/check-workflow-updates` (`1.0.0`): Opt-in, read-only `SessionStart` hook (`check_workflow_updates.py`) that alerts on newer upstream versions and stays silent offline, on unexpected upstream data, or inside `agentic-dev-kit` itself. Registered in `.claude/settings.json` via `$CLAUDE_PROJECT_DIR`, so it runs from any working folder; `settings.json` is project-owned and never overwritten by `/sync-workflow`.
 - `skills/evidence-snapshots` (`1.0.0`): Two-mode Capture and Roll-Up skill with versioned `metadata` frontmatter and `references/snapshot-schema.md`.
 - Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.
