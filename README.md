@@ -16,6 +16,8 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | `.claude/commands/resume.md` | `/resume` — Plan-mode session opener that reads `CLAUDE.md` + `HANDOFF.md`, verifies Git state, surfaces updates, and proposes Next Action #1. |
 | `.claude/commands/wrap-up.md` | `/wrap-up` — End-of-session check: Git hygiene, decision log prompt, Evidence Snapshot trigger, `HANDOFF.md` refresh, GitHub Desktop commit draft, and `/compact` vs `/clear` guidance. |
 | `.claude/commands/sync-workflow.md` | `/sync-workflow` — Interactive updater that compares local `.claude/` versions against `agentic-dev-kit`, shows `CHANGELOG.md`, and pulls approved files for review/commit in GitHub Desktop. |
+| `.claude/commands/setup-repo.md` | `/setup-repo`: one-time setup for a repo created from this template. Kit-only; removes itself when finished and is not in the manifest. |
+| `.claude/setup/` | Setup tooling: `adopt-repo.md` (instructions for adopting the kit in an existing repo), `setup-reference.md` (shared wording), `kit-files.json` (labels each kit file `ships`, `history` or `tooling`), `setup_repo.py` and tests. Kit-only; removed from project repos by `/setup-repo`. |
 | `.claude/templates/HANDOFF.template.md` | Compact operational state template (`~60–80 lines`) copied to `docs/HANDOFF.md` or `<subproject>/docs/HANDOFF.md`. |
 | `.claude/skills/decision-log/` | Decision log skill: a checked TSV format with structured `supersedes`/`related` links, restate-and-supersede rule, read-only checker (`scripts/check_decision_log.py`, current/open views), and conversion of existing TSV or design-doc logs. Optional project-owned `.claude/decision-log.json` adds custom `decided_by` names. |
 | `.claude/skills/evidence-snapshots/` | Two-mode Capture and Roll-Up skill (`SKILL.md` + `references/snapshot-schema.md`) with versioned frontmatter. |
@@ -23,21 +25,39 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | `.claude/scripts/check_workflow_updates.py` | Opt-in, read-only `SessionStart` check that alerts you when `agentic-dev-kit` has newer component versions (3-second timeout, silent offline). |
 | `.claude/settings.json` | Registers the `SessionStart` update check hook and enables the [superpowers](https://github.com/obra/superpowers) plugin (Claude Code prompts collaborators to enable it). Project-owned after setup: add your own permissions and hooks freely; `/sync-workflow` never overwrites it. |
 
-## Quick start (using this template for a new repository)
+## Commands
 
-1. In GitHub, enable **Template repository** under **Settings → General** (one-time setup on `agentic-dev-kit`), then click **Use this template** to create a new repository.
-2. Edit **`CLAUDE.md`**:
-   - Set **Layout** to `single` or `multi-subproject`.
-   - Set your **Decision log** path (or `none`).
-   - Fill in the **Scope glossary** (for `multi-subproject` repos) and your project's **Hard rules**.
-3. Check **`.claude/workflow-manifest.json`**:
-   - Already pre-configured to check `https://github.com/cmrn-rhi/agentic-dev-kit` on startup.
-   - Set `"check_on_startup": false` if the repo forbids startup network requests (you can still run `/sync-workflow` manually whenever you want).
-4. Initialize your first handoff file:
-   - Single-project: copy `.claude/templates/HANDOFF.template.md` to `docs/HANDOFF.md`.
-   - Multi-subproject: copy it to `<subproject>/docs/HANDOFF.md` (or run `/resume <subproject>` and let Claude initialize it).
-5. Replace this `README.md` with your project's own README (keeping a short pointer to `CLAUDE.md` and `.claude/` for collaborators).
-6. Review and commit the initial setup in **GitHub Desktop**.
+- **`/resume`**: run at the start of every session, in Plan mode. Reads `CLAUDE.md` and the active `HANDOFF.md`, checks Git state, mentions available kit updates, and proposes Next Action #1.
+- **`/wrap-up`**: run to end or checkpoint a session. Checks Git hygiene, prompts for decision log and Evidence Snapshot entries, refreshes `HANDOFF.md`, drafts a GitHub Desktop commit Summary and Description, and advises `/compact` vs `/clear`. It never commits.
+- **`/sync-workflow`**: run when the startup check reports newer kit versions, or whenever you want to look. Compares your `.claude/` components with `agentic-dev-kit`, shows the `CHANGELOG.md` entries, and pulls only the files you approve, for review in GitHub Desktop.
+- **`/setup-repo`**: run once in a repository freshly created with **Use this template**. Asks a few questions, clears the kit's own history, fills in `CLAUDE.md`, writes a starter README, `HANDOFF.md` and an empty decision log, then removes itself and `.claude/setup/`. Kit-only: not in `workflow-manifest.json` and never synced to project repos.
+- **`adopt-repo`**: not a slash command; it is an instruction file for bringing the kit into a repository that already exists. You start it by path (see below). It reviews one item at a time and never overwrites, merges or deletes anything you have not approved. Kit-only, like `/setup-repo`.
+
+## Starting a new repository
+
+1. One-time, on `agentic-dev-kit` itself: in GitHub, enable **Template repository** under **Settings → General**.
+2. Click **Use this template** to create your new repository, then clone it and open Claude Code in the clone.
+3. Run `/setup-repo`. It first tells you what it is about to remove, the kit's own history (`CHANGELOG.md` and everything in `docs/`), and asks you to confirm before removing anything.
+4. It then asks, one question at a time:
+   - the project name and a one-line description;
+   - the layout, single project or monorepo (it explains the difference when it asks; for a monorepo it also asks for the first subproject folders and scope names);
+   - any hard rules for the project ("none for now" is fine);
+   - a license: MIT, Apache-2.0, CC-BY-4.0, or none for now;
+   - whether to keep the startup update check (sets `check_on_startup` in `.claude/workflow-manifest.json`).
+
+   From the answers it writes `CLAUDE.md`, a starter `README.md`, `HANDOFF.md` and an empty decision log. The setup tooling (`.claude/setup/` and the command itself) is removed last. If setup is interrupted, run `/setup-repo` again; it asks before touching anything already written.
+5. If you chose a license, add the file in GitHub: **Add file → Create new file**, name it `LICENSE`, then **Choose a license template**. (Claude does not write license text.)
+6. Review the changes and commit in **GitHub Desktop** using the Summary and Description Claude drafts.
+
+## Adopting the kit in an existing repository
+
+1. Clone `agentic-dev-kit` next to your repository, so the two folders sit side by side.
+2. Open Claude Code in your **existing** repository and say:
+   `follow ../agentic-dev-kit/.claude/setup/adopt-repo.md`
+3. Claude surveys your repo (`CLAUDE.md`, README, `.claude/`, `.gitignore`, handoff files, decision logs of any format, `LICENSE`, commit style) and shows what it found. It then walks through the kit's components one item at a time: `CLAUDE.md` and `.claude/settings.json` (merged, never replaced), `.gitignore` (append only), commands, skills, templates and scripts, decision logs (converted into a new file; the original stays), `HANDOFF.md` (seeded from what the survey found), `LICENSE` (only if absent), and `workflow-manifest.json`.
+4. For each item it states what you have, what the kit offers, and a proposal (add, merge, convert or skip), then waits for your decision. Nothing is overwritten without your approval; where files collide it shows the diff and defaults to keeping yours.
+5. Components you skip stay in `workflow-manifest.json` marked `"skipped": true`, so the update check does not report them as missing every session.
+6. Review the changed files and commit in **GitHub Desktop** using the drafted message.
 
 ## Daily session rhythm
 
@@ -67,4 +87,5 @@ When editing a skill, command, script, or template in this repository:
    - For commands/templates/scripts: update the `version: ... | updated: ...` header comment.
 2. Update the matching entry (and `files` list, if files were added/moved) in `.claude/workflow-manifest.json`.
 3. Add a concise entry to `CHANGELOG.md`.
-4. Commit and push to `main` via GitHub Desktop.
+4. Label every new file in `.claude/setup/kit-files.json` (`ships`, `history` or `tooling`); `python -m unittest discover -s .claude/setup/tests` fails until you do.
+5. Commit and push to `main` via GitHub Desktop.

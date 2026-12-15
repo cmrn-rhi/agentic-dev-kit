@@ -20,3 +20,6 @@ and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 - Commands read handoff and decision-log paths from `CLAUDE.md`, so each repo's own folder convention wins; defaults use `docs/` (design docs and plans in superpowers' `docs/superpowers/specs/` and `plans/`).
 - `.claude/settings.json` enables the superpowers plugin; `.gitignore` ignores its `.superpowers/` working folder.
 - Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.
+- `/setup-repo` command and `adopt-repo` instructions for setting up a new repo from the template or adopting the kit in an existing one. Both are kit-only (not in `workflow-manifest.json`); `/setup-repo` removes itself and `.claude/setup/` when finished.
+- `.claude/setup/kit-files.json` (labels every kit file `ships`, `history` or `tooling`) and `setup_repo.py` (check, list, remove-history, finish) with unit tests.
+- README: Commands, Starting a new repository, and Adopting the kit in an existing repository sections.
