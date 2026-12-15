@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 - **Session handoff:** `docs/HANDOFF.md` (`single`) or `<subproject>/docs/HANDOFF.md` (`multi-subproject`). Keep under ~80 lines; this tracks current operational state and is distinct from dated design docs and plans.
 - **Design docs & plans:** `docs/superpowers/specs/` and `docs/superpowers/plans/` (`single`), or the same folders under `<subproject>/docs/` (`multi-subproject`), using superpowers' dated file names. `.superpowers/` is the plugin's working folder and is gitignored: copy any mockup worth keeping into the design's folder and link it from the design.
 - **Session commands:** Start sessions in Plan mode with `/resume`; end or checkpoint with `/wrap-up`; pull upstream `.claude/` updates with `/sync-workflow`.
-- **Decision log:** `docs/decisions.md` <!-- or `<subproject>/docs/decisions.md`, or `none` -->
+- **Decision log:** `docs/decisions.tsv` <!-- or `<subproject>/docs/decisions.tsv`, or `none`; format: `decision-log` skill -->
 - **Git & GitHub Desktop:** Never run `git commit` or `git push`. Commits are reviewed and executed by the human in GitHub Desktop. `/wrap-up` drafts the Summary and Description.
 - **Commit style (Conventional Commits + curation types):**
   - Format: `<type>(<scope>): <imperative summary>` (target ≤ 50 chars, max 72).

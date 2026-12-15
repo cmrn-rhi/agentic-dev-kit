@@ -17,6 +17,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | `.claude/commands/wrap-up.md` | `/wrap-up` — End-of-session check: Git hygiene, decision log prompt, Evidence Snapshot trigger, `HANDOFF.md` refresh, GitHub Desktop commit draft, and `/compact` vs `/clear` guidance. |
 | `.claude/commands/sync-workflow.md` | `/sync-workflow` — Interactive updater that compares local `.claude/` versions against `agentic-dev-kit`, shows `CHANGELOG.md`, and pulls approved files for review/commit in GitHub Desktop. |
 | `.claude/templates/HANDOFF.template.md` | Compact operational state template (`~60–80 lines`) copied to `docs/HANDOFF.md` or `<subproject>/docs/HANDOFF.md`. |
+| `.claude/skills/decision-log/` | Decision log skill: a checked TSV format with structured `supersedes`/`related` links, restate-and-supersede rule, read-only checker (`scripts/check_decision_log.py`, current/open views), and conversion of existing TSV or design-doc logs. Optional project-owned `.claude/decision-log.json` adds custom `decided_by` names. |
 | `.claude/skills/evidence-snapshots/` | Two-mode Capture and Roll-Up skill (`SKILL.md` + `references/snapshot-schema.md`) with versioned frontmatter. |
 | `.claude/workflow-manifest.json` | Tracks the upstream `agentic-dev-kit` URL and installed version/date of every component. |
 | `.claude/scripts/check_workflow_updates.py` | Opt-in, read-only `SessionStart` check that alerts you when `agentic-dev-kit` has newer component versions (3-second timeout, silent offline). |

@@ -10,7 +10,7 @@
 - Tests: `<e.g. pytest: X passed, Y failed | not yet under test>`
 - Quality / strict gates: `<e.g. derive.py --strict: N findings | N/A>`
 - Open Evidence Snapshots (`detected` / `fixed`): `<IDs or "none">`
-- Latest Decision Log ID: `<e.g. D065 | N/A>`
+- Decision log: latest `<e.g. D065 | N/A>`, open `<count | N/A>`
 
 ## Stage Checklist
 - [ ] `<Milestone 1>`

@@ -47,6 +47,16 @@
         ".claude/skills/evidence-snapshots/SKILL.md",
         ".claude/skills/evidence-snapshots/references/snapshot-schema.md"
       ]
+    },
+    "skills/decision-log": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/skills/decision-log/SKILL.md",
+        ".claude/skills/decision-log/references/decision-log-schema.md",
+        ".claude/skills/decision-log/scripts/check_decision_log.py",
+        ".claude/skills/decision-log/tests/test_check_decision_log.py"
+      ]
     }
   }
 }

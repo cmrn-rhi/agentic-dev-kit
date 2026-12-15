@@ -16,7 +16,8 @@ Wrap up the current session or milestone cleanly. **Never run `git commit` or `g
 2. **Decision log check:**
    - Check `CLAUDE.md` for the `Decision log` path. If set to `none` or a placeholder, skip (or note once if a placeholder is still unset).
    - Otherwise, evaluate whether this session finalized any non-trivial workflow, schema, or architecture decision.
-   - If yes, ask in 1–2 lines whether to append a new numbered entry (e.g., `D###`) to the decision log, proposing the concise entry text and waiting for confirmation before writing.
+   - If yes, follow the `decision-log` skill: preview the exact row(s) (restate-and-supersede for changed decisions), write only after confirmation, then run its checker and fix anything it reports.
+   - If the log is not in the skill's format yet (not a `.tsv`, or the checker exits 3), propose a freeform entry in the log's existing style instead, never fix its rows in place, and offer conversion once per session.
 
 3. **Evidence Snapshot check:**
    - If `.claude/skills/evidence-snapshots/` exists, evaluate whether this session discovered, fixed, or guarded a non-trivial bug, edge case, or QC gap (or changed the status of an existing snapshot).
