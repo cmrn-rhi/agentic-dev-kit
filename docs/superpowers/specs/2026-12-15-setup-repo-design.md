@@ -220,8 +220,10 @@ Started from a session in the target repo:
      merge. Nothing is overwritten without approval of that item.
    - decision logs: convert with the decision-log skill's conversion procedure.
    - `HANDOFF.md`: create from the template, seeded from what the survey found.
-   - manifest: copy, then (my calls) remove entries for components the user skipped,
-     so the update check never offers them; and set the version of a component whose
+   - manifest: copy, then (my calls) keep entries for components the user skipped at
+     the kit's current version with `"skipped": true` (removing them would make the
+     update check report them as NEW every session; a later kit release of a skipped
+     component is offered once, which is acceptable); and set the version of a component whose
      existing copy was kept or merged to `0.0.0`, so the update check offers the kit's
      version later instead of treating the old copy as current.
    - LICENSE: ask only if the repo has none.
