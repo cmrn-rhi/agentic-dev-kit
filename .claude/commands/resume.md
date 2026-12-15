@@ -1,0 +1,39 @@
+---
+description: Start or resume a session in Plan mode by reading CLAUDE.md, the active HANDOFF.md, and current Git state.
+argument-hint: "[subproject]"
+---
+<!-- version: 1.0.0 | updated: 2026-12-15 -->
+
+Resume work cleanly in **Plan mode** (do not edit any files until the user approves the plan).
+
+## Steps
+
+1. **Read repository guidance:**
+   - Read `CLAUDE.md` to confirm `Layout` (`single` vs `multi-subproject`), decision log path, commit conventions (including the Scope glossary), and hard rules.
+
+2. **Resolve the target `HANDOFF.md`:**
+   - Search for existing `HANDOFF.md` files (`doc/HANDOFF.md` or `*/doc/HANDOFF.md`).
+   - If `Layout` is `single`: target `doc/HANDOFF.md`.
+   - If `Layout` is `multi-subproject`:
+     - If `$ARGUMENTS` names a subproject (or matches a Scope glossary alias), target `<subproject>/doc/HANDOFF.md`.
+     - Otherwise, check the current Git branch name (`git branch --show-current`) and `git status --short` for an obvious single subproject match.
+     - If still ambiguous, display a compact table of discovered `HANDOFF.md` files (`subproject`, `current stage`, `last updated`) and ask which one to resume, then stop and wait.
+   - If the target `HANDOFF.md` does not exist yet, offer to initialize it from `.claude/templates/HANDOFF.template.md` after reading `<subproject>/README.md` (if present).
+
+3. **Load minimal active context:**
+   - Read the target `HANDOFF.md` and (if `multi-subproject`) `<subproject>/README.md`.
+   - Do **not** load full historical design docs or all evidence snapshots unless needed for Next Action #1.
+
+4. **Verify Git ground truth:**
+   - Run `git status --short` and `git log -n 5 --oneline`.
+   - Compare actual `HEAD` and working-tree state against `HANDOFF.md`.
+   - If `HANDOFF.md` marked `Pending commit: yes` and the commit has now landed, note the real short hash to record on the next update.
+   - If `HANDOFF.md` lists open `detected`/`fixed` Evidence Snapshots (or any snapshot with `related_commit: uncommitted` whose commit has now landed), read **only** that folder's `evidence-snapshots/INDEX.md` (index-first) and note whether `related_commit` should be backfilled.
+
+5. **Surface any startup workflow updates:**
+   - If the `SessionStart` update check reported newer skill/command versions from `agentic-dev-kit`, mention them in 1–2 lines and ask whether to run `/sync-workflow` now or defer.
+
+6. **Present the startup briefing & plan:**
+   - Concise summary: active branch, git clean/dirty state, current stage, and any discrepancies from `HANDOFF.md`.
+   - Concrete, step-by-step plan for **Next Action #1** from `HANDOFF.md` (naming exact files/commands).
+   - Stop and ask for approval before editing files or running state-changing scripts.

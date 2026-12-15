@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to `agentic-dev-kit` commands, skills, scripts, and templates
+are documented here. Downstream repositories can inspect this file before pulling
+updates via `/sync-workflow`.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
+
+## [1.0.0] - 2026-12-15
+
+### Added
+- `commands/resume` (`1.0.0`): Plan-mode session opener supporting `single` and `multi-subproject` layouts.
+- `commands/wrap-up` (`1.0.0`): Session checkpoint/closeout with Git hygiene, decision log prompt, Evidence Snapshot trigger, adaptive GitHub Desktop commit drafting, and `/compact` vs `/clear` guidance.
+- `commands/sync-workflow` (`1.0.0`): Interactive updater for previewing `CHANGELOG.md` and syncing selected `.claude/` components from `agentic-dev-kit`.
+- `templates/handoff` (`1.0.0`): Compact `HANDOFF.template.md` using objective status metrics instead of percentages.
+- `scripts/check-workflow-updates` (`1.0.0`): Opt-in, read-only `SessionStart` hook (`check_workflow_updates.py` + `.claude/settings.json`) that alerts on newer upstream versions and stays silent offline or inside `agentic-dev-kit` itself.
+- `skills/evidence-snapshots` (`1.0.0`): Two-mode Capture and Roll-Up skill with versioned `metadata` frontmatter and `references/snapshot-schema.md`.
+- Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.

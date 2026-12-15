@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "template_repo": "https://github.com/cmrn-rhi/agentic-dev-kit",
+  "template_raw_base_url": "https://raw.githubusercontent.com/cmrn-rhi/agentic-dev-kit/main",
+  "template_raw_manifest_url": "https://raw.githubusercontent.com/cmrn-rhi/agentic-dev-kit/main/.claude/workflow-manifest.json",
+  "check_on_startup": true,
+  "components": {
+    "commands/resume": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/commands/resume.md"
+      ]
+    },
+    "commands/wrap-up": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/commands/wrap-up.md"
+      ]
+    },
+    "commands/sync-workflow": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/commands/sync-workflow.md"
+      ]
+    },
+    "templates/handoff": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/templates/HANDOFF.template.md"
+      ]
+    },
+    "scripts/check-workflow-updates": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/scripts/check_workflow_updates.py",
+        ".claude/settings.json"
+      ]
+    },
+    "skills/evidence-snapshots": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/skills/evidence-snapshots/SKILL.md",
+        ".claude/skills/evidence-snapshots/references/snapshot-schema.md"
+      ]
+    }
+  }
+}

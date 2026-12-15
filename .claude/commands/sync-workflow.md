@@ -1,0 +1,34 @@
+---
+description: Check agentic-dev-kit for newer versions of .claude/ skills, commands, and templates, review CHANGELOG.md, and selectively sync updates for commit in GitHub Desktop.
+argument-hint: "[component-name]"
+---
+<!-- version: 1.0.0 | updated: 2026-12-15 -->
+
+Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and transparently. **Never run `git commit` or `git push`**, and **never overwrite** project-owned files (`CLAUDE.md`, `README.md`, `HANDOFF.md`, or existing `evidence-snapshots/`).
+
+## Steps
+
+1. **Check Git hygiene first:**
+   - Run `git status --short` and `git branch --show-current`.
+   - If the working tree has unrelated uncommitted changes, warn the user and recommend committing or switching to a clean branch (e.g., `chore/sync-agentic-dev-kit`) before modifying `.claude/`. Wait for confirmation before proceeding if dirty.
+
+2. **Read local manifest & fetch upstream state:**
+   - Read `.claude/workflow-manifest.json` (UTF-8) to get `template_raw_base_url`, `template_raw_manifest_url`, and installed component versions.
+   - Fetch the upstream `workflow-manifest.json` and `CHANGELOG.md` from `template_raw_base_url` (read-only HTTP GET). If offline or unreachable, report the error clearly and stop.
+
+3. **Compare versions & present changelog:**
+   - Display a compact comparison table of every component that is newer or new upstream (`component`, `installed`, `upstream`, `updated`).
+   - If everything is already up to date, report that and stop.
+   - Show the relevant `CHANGELOG.md` entries covering the versions between installed and upstream.
+   - If `$ARGUMENTS` names a specific component, highlight that one; otherwise ask the user which components to update (all or a subset) and wait for explicit approval.
+
+4. **Apply approved updates only:**
+   - For each approved component, fetch every file listed in its upstream `files` array from `template_raw_base_url` and write it as UTF-8 (no BOM, LF line endings) to the matching local path.
+   - Show a concise `git diff --stat` (and note any breaking/manual steps mentioned in `CHANGELOG.md`, such as optional `CLAUDE.md` additions — never edit `CLAUDE.md` automatically without asking).
+   - Update the synced component entries in `.claude/workflow-manifest.json` while preserving the local repo's `check_on_startup` setting and any repo-specific fields.
+
+5. **Draft the GitHub Desktop commit message:**
+   - Draft a ready-to-paste commit message following `CLAUDE.md` conventions:
+     - **Summary:** `chore(workflow): sync agentic-dev-kit updates` (or name the single component + version, e.g., `chore(workflow): sync evidence-snapshots v1.1.0`)
+     - **Description:** Bullet each updated component with `old -> new` version and link to `agentic-dev-kit` `CHANGELOG.md`.
+   - Remind the user to review the diff in GitHub Desktop, commit, and open a PR if working on a collaborative repo.
