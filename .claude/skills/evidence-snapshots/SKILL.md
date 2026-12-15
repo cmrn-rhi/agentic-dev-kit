@@ -19,9 +19,9 @@ This skill operates in two modes backed by a shared schema:
 Where snapshots live depends on the repo's design, so never assume a path.
 
 1. Search the repo for existing `evidence-snapshots/README.md` files.
-2. **If one or more exist:** read them. Each README states the placement convention for this repo (for example, "one folder per sub-project, under `<subproject>/doc/evidence-snapshots/`"). Follow it, and pick the folder that belongs to the sub-project the snapshot is about.
+2. **If one or more exist:** read them. Each README states the placement convention for this repo (for example, "one folder per sub-project, under `<subproject>/docs/evidence-snapshots/`"). Follow it, and pick the folder that belongs to the sub-project the snapshot is about.
 3. **If none exist (first launch in this repo):** ask the user before writing anything:
-   > *"Where should evidence snapshots live in this repo? For example one folder at the repo root, or one per sub-project (e.g. `<subproject>/doc/evidence-snapshots/`)."*
+   > *"Where should evidence snapshots live in this repo? For example one folder at the repo root, or one per sub-project (e.g. `<subproject>/docs/evidence-snapshots/`)."*
    Then create the folder with a `README.md` (template in `references/snapshot-schema.md`) that records the placement convention the user chose, the folder's **ID prefix**, and names this skill as the source of the files.
 4. **If the convention is per sub-project and the target sub-project has no folder yet:** create it with the same README, without asking again.
 

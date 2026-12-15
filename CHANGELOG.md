@@ -16,4 +16,6 @@ and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 - `templates/handoff` (`1.0.0`): Compact `HANDOFF.template.md` using objective status metrics instead of percentages.
 - `scripts/check-workflow-updates` (`1.0.0`): Opt-in, read-only `SessionStart` hook (`check_workflow_updates.py`) that alerts on newer upstream versions and stays silent offline, on unexpected upstream data, or inside `agentic-dev-kit` itself. Registered in `.claude/settings.json` via `$CLAUDE_PROJECT_DIR`, so it runs from any working folder; `settings.json` is project-owned and never overwritten by `/sync-workflow`.
 - `skills/evidence-snapshots` (`1.0.0`): Two-mode Capture and Roll-Up skill with versioned `metadata` frontmatter and `references/snapshot-schema.md`.
+- Commands read handoff and decision-log paths from `CLAUDE.md`, so each repo's own folder convention wins; defaults use `docs/` (design docs and plans in superpowers' `docs/superpowers/specs/` and `plans/`).
+- `.claude/settings.json` enables the superpowers plugin; `.gitignore` ignores its `.superpowers/` working folder.
 - Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.

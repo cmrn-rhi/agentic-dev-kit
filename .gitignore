@@ -12,3 +12,7 @@ Desktop.ini
 
 # Local-only Claude Code overrides (never commit personal machine paths)
 .claude/settings.local.json
+
+# superpowers plugin working folder (preview-server state, plan-execution notes).
+# Copy mockups worth keeping into docs/ next to the design that uses them.
+.superpowers/

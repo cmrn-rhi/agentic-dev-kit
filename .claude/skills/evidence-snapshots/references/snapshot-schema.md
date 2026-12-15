@@ -116,7 +116,7 @@ They are written and maintained with the `evidence-snapshots` Claude Code skill
 (`references/snapshot-schema.md`) defines every field and section.
 
 **Placement convention for this repo:** <the convention the user chose, e.g.
-"one folder per sub-project, at `<subproject>/doc/evidence-snapshots/`">.
+"one folder per sub-project, at `<subproject>/docs/evidence-snapshots/`">.
 
 **ID prefix for this folder:** `<prefix>`. Snapshots here are numbered
 `<prefix>:SNAP-001`, `<prefix>:SNAP-002`, ...

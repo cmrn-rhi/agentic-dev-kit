@@ -10,7 +10,7 @@ Wrap up the current session or milestone cleanly. **Never run `git commit` or `g
 
 1. **Inspect Git state:**
    - Run `git branch --show-current`, `git status --short`, `git diff --stat`, and `git log -n 8 --oneline`.
-   - Determine the active `HANDOFF.md` from `$ARGUMENTS`, `CLAUDE.md` layout, or the folder containing modified files (ask if edits span multiple subprojects).
+   - Determine the active `HANDOFF.md` from the `Session handoff` path in `CLAUDE.md`, together with `$ARGUMENTS`, the layout, or the folder containing modified files (ask if edits span multiple subprojects).
    - Flag any risky uncommitted state (e.g., manual curated edits mixed with script-generated derived updates, or modified immutable `input/` files).
 
 2. **Decision log check:**

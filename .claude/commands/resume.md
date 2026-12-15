@@ -12,10 +12,11 @@ Resume work cleanly in **Plan mode** (do not edit any files until the user appro
    - Read `CLAUDE.md` to confirm `Layout` (`single` vs `multi-subproject`), decision log path, commit conventions (including the Scope glossary), and hard rules.
 
 2. **Resolve the target `HANDOFF.md`:**
-   - Search for existing `HANDOFF.md` files (`doc/HANDOFF.md` or `*/doc/HANDOFF.md`).
-   - If `Layout` is `single`: target `doc/HANDOFF.md`.
+   - Take the handoff location from the `Session handoff` line in `CLAUDE.md` (the repo's own convention wins). Only if `CLAUDE.md` gives none, fall back to `docs/HANDOFF.md` (`single`) or `<subproject>/docs/HANDOFF.md` (`multi-subproject`).
+   - Search for existing `HANDOFF.md` files in the repo (ignoring `.claude/templates/`).
+   - If `Layout` is `single`: target the single handoff path.
    - If `Layout` is `multi-subproject`:
-     - If `$ARGUMENTS` names a subproject (or matches a Scope glossary alias), target `<subproject>/doc/HANDOFF.md`.
+     - If `$ARGUMENTS` names a subproject (or matches a Scope glossary alias), target that subproject's handoff path.
      - Otherwise, check the current Git branch name (`git branch --show-current`) and `git status --short` for an obvious single subproject match.
      - If still ambiguous, display a compact table of discovered `HANDOFF.md` files (`subproject`, `current stage`, `last updated`) and ask which one to resume, then stop and wait.
    - If the target `HANDOFF.md` does not exist yet, offer to initialize it from `.claude/templates/HANDOFF.template.md` after reading `<subproject>/README.md` (if present).

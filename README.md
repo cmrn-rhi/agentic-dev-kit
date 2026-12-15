@@ -16,11 +16,11 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | `.claude/commands/resume.md` | `/resume` — Plan-mode session opener that reads `CLAUDE.md` + `HANDOFF.md`, verifies Git state, surfaces updates, and proposes Next Action #1. |
 | `.claude/commands/wrap-up.md` | `/wrap-up` — End-of-session check: Git hygiene, decision log prompt, Evidence Snapshot trigger, `HANDOFF.md` refresh, GitHub Desktop commit draft, and `/compact` vs `/clear` guidance. |
 | `.claude/commands/sync-workflow.md` | `/sync-workflow` — Interactive updater that compares local `.claude/` versions against `agentic-dev-kit`, shows `CHANGELOG.md`, and pulls approved files for review/commit in GitHub Desktop. |
-| `.claude/templates/HANDOFF.template.md` | Compact operational state template (`~60–80 lines`) copied to `doc/HANDOFF.md` or `<subproject>/doc/HANDOFF.md`. |
+| `.claude/templates/HANDOFF.template.md` | Compact operational state template (`~60–80 lines`) copied to `docs/HANDOFF.md` or `<subproject>/docs/HANDOFF.md`. |
 | `.claude/skills/evidence-snapshots/` | Two-mode Capture and Roll-Up skill (`SKILL.md` + `references/snapshot-schema.md`) with versioned frontmatter. |
 | `.claude/workflow-manifest.json` | Tracks the upstream `agentic-dev-kit` URL and installed version/date of every component. |
 | `.claude/scripts/check_workflow_updates.py` | Opt-in, read-only `SessionStart` check that alerts you when `agentic-dev-kit` has newer component versions (3-second timeout, silent offline). |
-| `.claude/settings.json` | Registers the `SessionStart` update check hook. Project-owned after setup: add your own permissions and hooks freely; `/sync-workflow` never overwrites it. |
+| `.claude/settings.json` | Registers the `SessionStart` update check hook and enables the [superpowers](https://github.com/obra/superpowers) plugin (Claude Code prompts collaborators to enable it). Project-owned after setup: add your own permissions and hooks freely; `/sync-workflow` never overwrites it. |
 
 ## Quick start (using this template for a new repository)
 
@@ -33,8 +33,8 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
    - Already pre-configured to check `https://github.com/cmrn-rhi/agentic-dev-kit` on startup.
    - Set `"check_on_startup": false` if the repo forbids startup network requests (you can still run `/sync-workflow` manually whenever you want).
 4. Initialize your first handoff file:
-   - Single-project: copy `.claude/templates/HANDOFF.template.md` to `doc/HANDOFF.md`.
-   - Multi-subproject: copy it to `<subproject>/doc/HANDOFF.md` (or run `/resume <subproject>` and let Claude initialize it).
+   - Single-project: copy `.claude/templates/HANDOFF.template.md` to `docs/HANDOFF.md`.
+   - Multi-subproject: copy it to `<subproject>/docs/HANDOFF.md` (or run `/resume <subproject>` and let Claude initialize it).
 5. Replace this `README.md` with your project's own README (keeping a short pointer to `CLAUDE.md` and `.claude/` for collaborators).
 6. Review and commit the initial setup in **GitHub Desktop**.
 
