@@ -29,6 +29,7 @@ Edit the existing `CLAUDE.md` in place. Replace only the placeholders below and 
 - **Session handoff:** `docs/HANDOFF.md` for `single`. For a monorepo, `<subproject>/docs/HANDOFF.md`, naming the real folders.
 - **Design docs & plans:** keep the line as it is.
 - **Decision log:** `docs/decisions.tsv` for `single`, `<subproject>/docs/decisions.tsv` per subproject for a monorepo, or `none` if the user does not want one. Remove the HTML comment.
+- **Kit reports:** keep `docs/kit-reports/` (one per repo, also for a monorepo). Remove the HTML comment.
 - **Scope glossary:** for a monorepo, keep the `workflow` and `repo` rows and replace the placeholder row (`| <!-- e.g. `master-schema` ... -->`) with one real row per subproject: a hyphenated scope name and its folder. For `single`, delete the placeholder row and keep the `workflow` and `repo` rows (scopes are optional there).
 - **Commit style:** keep every commit type, including `data` and `derived`, in every repo. They are harmless where unused.
 - **Hard rules:** keep all existing rules, including the immutable `input/` rule. Remove the "Replace or extend..." HTML comment above them, and add the user's answer from "Hard rules question" below.

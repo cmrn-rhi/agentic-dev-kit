@@ -19,6 +19,7 @@ and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 - `skills/evidence-snapshots` (`1.0.0`): Two-mode Capture and Roll-Up skill with versioned `metadata` frontmatter and `references/snapshot-schema.md`.
 - Kit-only intake for kit reports: `docs/kit-reports/inbox/` and the "Kit report" issue form (`.github/ISSUE_TEMPLATE/kit-report.yml`). `.github/` is labelled `history` in `kit-files.json`, so `/setup-repo` removes it; neither is in the manifest, so neither syncs to projects.
 - `skills/kit-report` (`1.0.0`): Writes a sanitized report about a kit tool problem (component, version, file blob hashes) to the `Kit reports:` folder from `CLAUDE.md` (default `docs/kit-reports/`), for submission to agentic-dev-kit by pull request or issue form. Never opens pull requests or issues, and never writes reports inside the kit itself.
+- Root `CLAUDE.md` gains a `Kit reports:` line (default `docs/kit-reports/`), filled in by `/setup-repo` and recorded with the docs-folder choice by `adopt-repo`.
 - Commands read handoff and decision-log paths from `CLAUDE.md`, so each repo's own folder convention wins; defaults use `docs/` (design docs and plans in superpowers' `docs/superpowers/specs/` and `plans/`).
 - `.claude/settings.json` enables the superpowers plugin; `.gitignore` ignores its `.superpowers/` working folder.
 - Root `CLAUDE.md`, `README.md`, and `.gitignore` templates with Conventional Commits + curation types and non-ambiguous scope conventions.
