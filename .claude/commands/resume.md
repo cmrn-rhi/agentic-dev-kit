@@ -29,6 +29,8 @@ Resume work cleanly in **Plan mode** (do not edit any files until the user appro
 4. **Verify Git ground truth:**
    - Run `git status --short` and `git log -n 5 --oneline`.
    - Compare actual `HEAD` and working-tree state against `HANDOFF.md`.
+     - `HANDOFF.md` records the commit *before* the one that saves it, so the recorded hash normally trails `HEAD` by one. If `HEAD` is exactly one commit after the recorded hash (`git rev-list --count <recorded>..HEAD` is `1`) and that commit changes only wrap-up outputs (`HANDOFF.md`, the decision log, `evidence-snapshots/`), treat it as expected: do not report it as a discrepancy. Note `HEAD`'s short hash to record on the next update.
+     - The same goes for any upstream line in `HANDOFF.md`: it was written before the wrap-up commit was pushed, so check the real state with `git status -sb` and report only what is actually unpushed now.
    - If `HANDOFF.md` marked `Pending commit: yes` and the commit has now landed, note the real short hash to record on the next update.
    - If `HANDOFF.md` lists open `detected`/`fixed` Evidence Snapshots (or any snapshot with `related_commit: uncommitted` whose commit has now landed), read **only** that folder's `evidence-snapshots/INDEX.md` (index-first) and note whether `related_commit` should be backfilled.
 
