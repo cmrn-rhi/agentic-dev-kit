@@ -1,7 +1,7 @@
 <!-- version: 1.0.0 | updated: 2026-12-15 -->
 # Hand-off: agentic-dev-kit
 
-**Last updated:** 2026-12-16 | **Commit:** `53a662d` | **Pending commit:** `yes`
+**Last updated:** 2026-12-16 | **Commit:** `14e248f` | **Pending commit:** `no`
 **Branch:** `main`
 **Active design / plan:** `none` (kit-report done: `docs/superpowers/specs/2026-12-15-kit-report-design.md`, plan `docs/superpowers/plans/2026-12-15-kit-report.md`)
 **Current stage:** `v1.0.0 pre-release: core commands, decision-log, /setup-repo, adopt-repo and kit-report built; first setup trial done and its 3 kit reports fixed`
@@ -27,7 +27,6 @@
 ## Next 1–3 Actions (Start Here)
 1. Start using the kit on real repos; leave fine tuning until then. First: in `spec-curation-scripts`, `follow ../agentic-dev-kit/.claude/setup/adopt-repo.md` (it uses `doc/`, has its own `evidence-snapshots` skill, two decision-log formats); then fix `linkml_profile_script/assign_nodes.py` (its D92 check reads the design doc).
 2. When convenient: brainstorm the commit-permission setup question (how `/setup-repo` asks, what CLAUDE.md records, how `/wrap-up` follows it).
-3. After this commit lands, put its hash in the inbox index `resolution` column for KR-001..003.
 
 ## Recent Session Notes (keep last 3–5 only)
 - **2026-12-16 (trial fixes):** Trial repo adk-trial-1 sent KR-001..003 by PR #1; the duplicate issue-form submission is to be closed by the user. Fixed: license is now an FYI with links and commit order (D015); report files are named `<date>_<source>_<id>_<slug>.md` from the start (D014); the issue form takes an attached file. User wants speed now: one commit, no further fine tuning until real use.

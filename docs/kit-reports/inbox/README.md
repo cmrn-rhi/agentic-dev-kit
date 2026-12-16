@@ -22,6 +22,6 @@ Reports are written by the `kit-report` skill (see `.claude/skills/kit-report/re
 
 | file | component | received | route | status | resolution |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-15_adk-trial-1_KR-001_cc-by-not-in-github-picker.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | uncommitted |
-| 2026-12-15_adk-trial-1_KR-002_license-commit-order-unstated.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | uncommitted |
-| 2026-12-15_adk-trial-1_KR-003_inbox-filename-manual-and-hard-to-read.md | skills/kit-report | 2026-12-15 | pr | fixed | uncommitted |
+| 2026-12-15_adk-trial-1_KR-001_cc-by-not-in-github-picker.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | `14e248f` |
+| 2026-12-15_adk-trial-1_KR-002_license-commit-order-unstated.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | `14e248f` |
+| 2026-12-15_adk-trial-1_KR-003_inbox-filename-manual-and-hard-to-read.md | skills/kit-report | 2026-12-15 | pr | fixed | `14e248f` |
