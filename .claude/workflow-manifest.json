@@ -58,6 +58,14 @@
         ".claude/skills/decision-log/scripts/check_decision_log.py",
         ".claude/skills/decision-log/tests/test_check_decision_log.py"
       ]
+    },
+    "skills/kit-report": {
+      "version": "1.0.0",
+      "updated": "2026-12-15",
+      "files": [
+        ".claude/skills/kit-report/SKILL.md",
+        ".claude/skills/kit-report/references/report-schema.md"
+      ]
     }
   }
 }
