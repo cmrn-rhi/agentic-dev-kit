@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -54,6 +55,8 @@ def make_template_copy(tmp: Path, name: str = "project-x") -> Path:
         "docs/decisions.tsv": "id\n",
         "docs/superpowers/specs/a.md": "spec\n",
         "docs/HANDOFF.md": f"<!-- version 1 -->\n{KIT_HANDOFF_TITLE}\n",
+        "docs/kit-reports/inbox/README.md": "inbox\n",
+        ".github/ISSUE_TEMPLATE/kit-report.yml": "name: x\n",
         "README.md": "readme\n",
         ".claude/commands/setup-repo.md": "cmd\n",
         ".claude/setup/setup_repo.py": "# dummy\n",
@@ -226,6 +229,22 @@ class SetupRepoTests(unittest.TestCase):
             self.assertFalse((root / "docs").exists())
             self.assertTrue((root / "README.md").exists())
             self.assertTrue((root / ".claude" / "setup").is_dir())
+
+    def test_remove_history_removes_kit_intake(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = make_template_copy(Path(tmp))
+            removed = remove_history(root, load_labels(KIT_FILES))
+            self.assertIn(".github/ISSUE_TEMPLATE/kit-report.yml", removed)
+            self.assertIn("docs/kit-reports/inbox/README.md", removed)
+            self.assertFalse((root / ".github").exists())
+            self.assertFalse((root / "docs").exists())
+
+    def test_manifest_ships_no_kit_only_paths(self) -> None:
+        data = json.loads(KIT_MANIFEST.read_text(encoding="utf-8"))
+        for name, comp in data["components"].items():
+            for f in comp["files"]:
+                self.assertFalse(f.startswith((".github/", "docs/")), f"{name}: {f}")
+                self.assertNotIn(f.rstrip("/"), {"docs", ".github"}, f"{name}: {f}")
 
     def test_remove_history_untracked_docs_file(self) -> None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

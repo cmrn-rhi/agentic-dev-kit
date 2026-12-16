@@ -13,6 +13,6 @@
     "CLAUDE.md",
     "README.md"
   ],
-  "history": ["CHANGELOG.md", "docs/"],
+  "history": ["CHANGELOG.md", "docs/", ".github/"],
   "tooling": [".claude/commands/setup-repo.md", ".claude/setup/"]
 }

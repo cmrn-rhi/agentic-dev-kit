@@ -79,6 +79,14 @@ are explicit, reviewed, and visible in that repository's Git history and pull re
 - When newer versions exist, Claude mentions them and asks whether to run `/sync-workflow` now or defer.
 - You can also invoke `/sync-workflow` manually at any time to preview `CHANGELOG.md`, pull selected updates, and commit them as a clean `chore(workflow): ...` PR in GitHub Desktop.
 
+## Reporting problems with the kit
+
+If a command, skill, script or template from the kit is wrong or unclear, the `kit-report` skill writes a sanitized report (component, version, file blob hashes) into your project's `docs/kit-reports/`.
+
+- Submit it by pull request: copy the file into `docs/kit-reports/inbox/` in this repository.
+- Or, without a pull request, paste it section by section into the "Kit report" issue form.
+- Details: [`docs/kit-reports/inbox/README.md`](docs/kit-reports/inbox/README.md).
+
 ## Maintaining `agentic-dev-kit`
 
 When editing a skill, command, script, or template in this repository:

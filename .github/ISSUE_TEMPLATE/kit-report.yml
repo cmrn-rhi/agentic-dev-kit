@@ -1,0 +1,60 @@
+name: Kit report
+description: Report a problem with an agentic-dev-kit command, skill, script or template.
+title: "[kit-report] "
+labels: [kit-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the report with the `kit-report` skill in your project, then paste each section of the report file into the matching box below.
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: The `component` value from the report, for example `skills/evidence-snapshots`, or `unlisted`.
+    validations:
+      required: true
+  - type: input
+    id: component-version
+    attributes:
+      label: Component version
+      description: The `component_version` value from the report, or `unknown`.
+  - type: textarea
+    id: kit-files
+    attributes:
+      label: Kit files
+      description: One line per file, path and git blob hash (from `git hash-object <path>`).
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Your project name, or `withheld`.
+      placeholder: withheld
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: what-was-expected
+    attributes:
+      label: What was expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-fix
+    attributes:
+      label: Suggested fix
+      description: Optional.
+  - type: textarea
+    id: project-context
+    attributes:
+      label: Project context
+      description: Only what is needed to understand the problem, with private details removed.
