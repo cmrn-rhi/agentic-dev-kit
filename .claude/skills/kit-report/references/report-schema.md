@@ -1,6 +1,6 @@
 # Kit Report Schema
 
-One Markdown file per problem with a kit tool (a command, skill, script or template under `.claude/`). File name: `KR-NNN-<short-slug>.md`, for example `KR-001-setup-repo-rerun-reasks-name.md`.
+One Markdown file per problem with a kit tool (a command, skill, script or template under `.claude/`). File name: `<date>_<source>_<id>_<slug>.md`, for example `2026-12-15_my-project_KR-001_setup-repo-rerun-reasks-name.md`. `_` separates the fields and `-` is used only inside them; `<date>` is the report's `date`, `<source>` its `source` (`withheld` if withheld), `<id>` its `id`. The same name is used in the project and in the kit's inbox.
 
 ## Front matter and sections
 
@@ -37,7 +37,7 @@ submitted: no
 
 ## Numbering
 
-Take the highest existing `KR-NNN` in the kit-reports folder (by file name) and add 1. Use three digits. Never reuse a number, even if a report was deleted or marked submitted. Start at `KR-001` if the folder has no reports.
+Take the highest existing `KR-NNN` in the kit-reports folder (the `<id>` field of the file names, or the front matter of older files) and add 1. Use three digits. Never reuse a number, even if a report was deleted or marked submitted. Start at `KR-001` if the folder has no reports.
 
 ## Project folder README template
 
@@ -50,8 +50,8 @@ Reports about problems with agentic-dev-kit tools (commands, skills, scripts, te
 
 Submit a report to the kit in one of two ways:
 
-1. **Pull request (primary):** copy the file into `docs/kit-reports/inbox/` in https://github.com/cmrn-rhi/agentic-dev-kit as `YYYY-MM-DD-<source>-KR-NNN-<slug>.md` (`YYYY-MM-DD` is the submission date, which may differ from the report's `date`; `withheld` for `<source>` if the source is withheld), and open a pull request.
-2. **Issue form (alternative):** open the "Kit report" issue form in the same repository and paste the whole report file, front matter included.
+1. **Pull request (primary):** copy the file into `docs/kit-reports/inbox/` in https://github.com/cmrn-rhi/agentic-dev-kit under its own name, and open a pull request.
+2. **Issue form (alternative):** open the "Kit report" issue form in the same repository and attach the report file to the Report box (or paste its contents).
 
 Details: `docs/kit-reports/inbox/README.md` in the kit repository. Afterwards set `submitted:` in the report to the pull request or issue URL.
 ```

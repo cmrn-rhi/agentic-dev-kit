@@ -6,13 +6,13 @@ Reports are written by the `kit-report` skill (see `.claude/skills/kit-report/re
 
 ## Submitting
 
-1. **Pull request (primary):** copy the report into this folder, renamed `YYYY-MM-DD-<source>-KR-NNN-<slug>.md`. `YYYY-MM-DD` is the submission date (it may differ from the report's `date`); `<source>` is the project name, or `withheld`. If you are not the owner of the kit repository, fork it first, then open a pull request.
-2. **Issue form (alternative, no pull request needed):** open https://github.com/cmrn-rhi/agentic-dev-kit/issues/new?template=kit-report.yml and paste the whole report file, front matter included, into the Report box.
+1. **Pull request (primary):** copy the report into this folder under its own name, `<date>_<source>_<id>_<slug>.md` (report date, project name or `withheld`, report id, slug). If you are not the owner of the kit repository, fork it first, then open a pull request.
+2. **Issue form (alternative, no pull request needed):** open https://github.com/cmrn-rhi/agentic-dev-kit/issues/new?template=kit-report.yml and attach the report file to the Report box (or paste its contents).
 
 ## Working a report
 
 - On receipt, by either route, add an index row with status `new`.
-- Save issue-form reports here as files too: keep the pasted report (front matter included, format: `.claude/skills/kit-report/references/report-schema.md`) unchanged except set `submitted:` to the issue URL. Name the file `YYYY-MM-DD-<source>-KR-NNN-<slug>.md` like the pull-request route, using the reporter's own `id` number and `source` (date = date received). `route` (`pr` or `issue`) lives only in the index, not in the file.
+- Save issue-form reports here as files too: download the attached file (or copy the pasted report) and keep it unchanged except set `submitted:` to the issue URL. Keep the reporter's file name, or build `<date>_<source>_<id>_<slug>.md` from its front matter if it was pasted. `route` (`pr` or `issue`) lives only in the index, not in the file.
 - The reporter's `kit_files` blobs show which file state they ran: `git log --all --find-object=<blob>` finds the kit commit. No match means the file was edited locally in their project.
 - Status values: `new`, `accepted`, `fixed`, `won't fix`, `duplicate`.
 - When a report is `fixed`, record the kit commit in `resolution`.
@@ -22,3 +22,6 @@ Reports are written by the `kit-report` skill (see `.claude/skills/kit-report/re
 
 | file | component | received | route | status | resolution |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15_adk-trial-1_KR-001_cc-by-not-in-github-picker.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | uncommitted |
+| 2026-12-15_adk-trial-1_KR-002_license-commit-order-unstated.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | uncommitted |
+| 2026-12-15_adk-trial-1_KR-003_inbox-filename-manual-and-hard-to-read.md | skills/kit-report | 2026-12-15 | pr | fixed | uncommitted |

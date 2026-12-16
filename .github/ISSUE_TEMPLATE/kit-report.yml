@@ -6,12 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Write the report with the `kit-report` skill in your project. It saves a `KR-NNN-<slug>.md` file in your kit reports folder (default `docs/kit-reports/`). Paste the whole file, front matter included, into the box below. Please check it holds no private details before submitting.
+        Write the report with the `kit-report` skill in your project. It saves a `<date>_<source>_KR-NNN_<slug>.md` file in your kit reports folder (default `docs/kit-reports/`). Attach that file to the box below (drag it in), or paste its contents. Please check it holds no private details before submitting.
   - type: textarea
     id: report
     attributes:
       label: Report
-      description: The full contents of the report file.
+      description: The report file, attached or pasted.
     validations:
       required: true
   - type: textarea

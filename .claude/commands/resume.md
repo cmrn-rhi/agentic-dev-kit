@@ -25,7 +25,7 @@ Resume work cleanly in **Plan mode** (do not edit any files until the user appro
    - Read the target `HANDOFF.md` and (if `multi-subproject`) `<subproject>/README.md`.
    - Do **not** load full historical design docs or all evidence snapshots unless needed for Next Action #1.
    - If the decision log is a `.tsv`, run `python .claude/skills/decision-log/scripts/check_decision_log.py <log>`. Exit 3 means it is not in the skill's format yet: mention once that it can be converted. Otherwise include its summary line in the briefing, and add `--open` rows only if they bear on Next Action #1. Never read the whole log.
-   - Read `Kit reports:` from `CLAUDE.md` (the first backticked path, ignoring any trailing comment; default `docs/kit-reports/`). If that folder exists and this is not the kit itself (both `.claude/setup/kit-files.json` and `docs/kit-reports/inbox/` exist), count the `KR-*.md` files whose front matter has `submitted: no`. If any, add one line to the briefing ("N kit reports not yet submitted"). Do not read the reports' bodies.
+   - Read `Kit reports:` from `CLAUDE.md` (the first backticked path, ignoring any trailing comment; default `docs/kit-reports/`). If that folder exists and this is not the kit itself (both `.claude/setup/kit-files.json` and `docs/kit-reports/inbox/` exist), count the `*_KR-*.md` files whose front matter has `submitted: no`. If any, add one line to the briefing ("N kit reports not yet submitted"). Do not read the reports' bodies.
 
 4. **Verify Git ground truth:**
    - Run `git status --short` and `git log -n 5 --oneline`.

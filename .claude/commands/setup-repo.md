@@ -31,7 +31,7 @@ For each item that is already written, ask: keep it or rewrite it? Never overwri
 
 4. **Fill in `CLAUDE.md`:** follow `## Filling in CLAUDE.md`. Then ask the question in `## Hard rules question` and add the answer ("none for now" is fine).
 
-5. **License:** ask the question in `## License`, record the choice for the README, and tell the user how to add the file in GitHub.
+5. **License:** give the FYI in `## License`, ask the one question, and record the answer for the README.
 
 6. **Starter README:** write it as described in `## Starter README`, with the license line from step 5.
 
@@ -43,4 +43,4 @@ For each item that is already written, ask: keep it or rewrite it? Never overwri
 
 10. **Commit message:** draft a GitHub Desktop commit message and present it as a copy-paste block:
     - **Summary:** `chore: set up repo from agentic-dev-kit`
-    - **Description:** a short bulleted list of what changed. Remind the user to add the `LICENSE` file in GitHub if they chose one, then commit in GitHub Desktop.
+    - **Description:** a short bulleted list of what changed. Tell the user to commit and push first, and only then, if they chose a license, add `LICENSE` on GitHub and pull it (`## License`).

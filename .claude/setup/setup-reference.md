@@ -57,10 +57,12 @@ Ask: "Any rules Claude must always follow here?" Give an example or two (for exa
 
 ## License
 
-Ask which license, one question: **MIT**, **Apache-2.0**, **CC-BY-4.0** (for data and docs), or **none for now**. Claude records the choice and never writes license text.
+Choosing a license is the user's job, not the setup's. Give a short FYI and ask one question: which license, if any, or **none for now**. Claude does not recommend one and never writes license text.
 
-- Record it as a line in the README (for example `License: MIT`, or `License: not chosen yet`).
-- Tell the user to add the file in GitHub: **Add file -> Create new file -> type `LICENSE` as the file name -> Choose a license template**, pick the matching license, then commit it. (GitHub shows these as "Add file", "Create new file" and "Choose a license template".)
+- **Where to choose:** GitHub's guide https://choosealicense.com (code licenses such as MIT or Apache-2.0), and Creative Commons' chooser https://creativecommons.org/chooser/ (CC licenses, usually for data and docs rather than software).
+- **Adding the file:** on GitHub, **Add file -> Create new file -> type `LICENSE`**. For a code license, click **Choose a license template**. That list has no CC-BY (its CC0 is a different license), so for a Creative Commons license paste the plain-text legal code from creativecommons.org instead.
+- **Order:** commit and push the setup first, then add `LICENSE` on GitHub, then pull it into the local copy. The other order means pulling and merging before the push.
+- Record the answer as a line in the README (for example `License: MIT`, or `License: not chosen yet`).
 
 ## Starter README
 
