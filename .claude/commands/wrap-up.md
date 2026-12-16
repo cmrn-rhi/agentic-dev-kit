@@ -25,7 +25,7 @@ Wrap up the current session or milestone cleanly. **Never run `git commit` or `g
 
 4. **Kit report check:**
    - Only if `.claude/skills/kit-report/` exists and this is not the kit itself (the kit is the repo where both `.claude/setup/kit-files.json` and `docs/kit-reports/inbox/` exist; skip there), evaluate whether a kit command, skill, script or template misbehaved or was unclear this session.
-   - If yes, ask: *"This session hit a problem with a kit tool ([component]: [one line]). Want me to write a kit report for agentic-dev-kit?"* If the user confirms, follow the `kit-report` skill. Writing the report adds no extra step here: if step 5 records `submitted:` URLs, nothing else changes.
+   - If yes, ask: *"This session hit a problem with a kit tool ([component]: [one line]). Want me to write a kit report for agentic-dev-kit?"* If the user confirms, follow the `kit-report` skill. A new or updated report counts as a documentation file for step 5's commit-hash rule.
 
 5. **Update `HANDOFF.md` (adaptive 1-commit / 2-commit handling):**
    - Keep `HANDOFF.md` compact (~60–80 lines max) and keep only the **last 3–5 entries** under `Recent Session Notes`.

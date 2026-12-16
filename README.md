@@ -81,7 +81,7 @@ are explicit, reviewed, and visible in that repository's Git history and pull re
 
 ## Reporting problems with the kit
 
-If a command, skill, script or template from the kit is wrong or unclear, the `kit-report` skill writes a sanitized report (component, version, file blob hashes) into your project's `docs/kit-reports/`.
+If a command, skill, script or template from the kit is wrong or unclear, the `kit-report` skill writes a sanitized report (component, version, file blob hashes) into the kit reports folder named in `CLAUDE.md` (default `docs/kit-reports/`).
 
 - Submit it by pull request: copy the file into `docs/kit-reports/inbox/` in this repository.
 - Or, without a pull request, paste the whole report file into the "Kit report" issue form.

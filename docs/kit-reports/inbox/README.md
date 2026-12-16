@@ -12,7 +12,7 @@ Reports are written by the `kit-report` skill (see `.claude/skills/kit-report/re
 ## Working a report
 
 - On receipt, by either route, add an index row with status `new`.
-- Save issue-form reports here as files too: assign the next `KR-NNN` after the highest in the index (inbox-wide, not the reporter's number), keep the pasted front matter (format: `.claude/skills/kit-report/references/report-schema.md`) but set `id` to that number and `submitted:` to the issue URL. `route` (`pr` or `issue`) lives only in the index, not in the file.
+- Save issue-form reports here as files too: keep the pasted report (front matter included, format: `.claude/skills/kit-report/references/report-schema.md`) unchanged except set `submitted:` to the issue URL. Name the file `YYYY-MM-DD-<source>-KR-NNN-<slug>.md` like the pull-request route, using the reporter's own `id` number and `source` (date = date received). `route` (`pr` or `issue`) lives only in the index, not in the file.
 - The reporter's `kit_files` blobs show which file state they ran: `git log --all --find-object=<blob>` finds the kit commit. No match means the file was edited locally in their project.
 - Status values: `new`, `accepted`, `fixed`, `won't fix`, `duplicate`.
 - When a report is `fixed`, record the kit commit in `resolution`.

@@ -1,7 +1,7 @@
 # Kit report: design
 
 **Date:** 2026-12-15
-**Status:** draft, awaiting approval
+**Status:** approved 2026-12-15
 **Related:** `docs/superpowers/specs/2026-12-15-setup-repo-design.md` (kit file labels), `.claude/skills/evidence-snapshots/` (sibling skill, shared gates)
 
 ## Intent
