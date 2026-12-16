@@ -51,7 +51,7 @@ Reports about problems with agentic-dev-kit tools (commands, skills, scripts, te
 Submit a report to the kit in one of two ways:
 
 1. **Pull request (primary):** copy the file into `docs/kit-reports/inbox/` in https://github.com/cmrn-rhi/agentic-dev-kit as `YYYY-MM-DD-<source>-KR-NNN-<slug>.md` (`YYYY-MM-DD` is the submission date, which may differ from the report's `date`; `withheld` for `<source>` if the source is withheld), and open a pull request.
-2. **Issue form (alternative):** open the "Kit report" issue form in the same repository and paste the report section by section.
+2. **Issue form (alternative):** open the "Kit report" issue form in the same repository and paste the whole report file, front matter included.
 
 Details: `docs/kit-reports/inbox/README.md` in the kit repository. Afterwards set `submitted:` in the report to the pull request or issue URL.
 ```

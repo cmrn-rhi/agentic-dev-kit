@@ -1,60 +1,21 @@
 name: Kit report
-description: Report a problem with an agentic-dev-kit command, skill, script or template.
+description: Submit a report about an agentic-dev-kit command, skill, script or template, written by the kit-report skill.
 title: "[kit-report] "
-labels: [kit-report]
+labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Write the report with the `kit-report` skill in your project, then paste each section of the report file into the matching box below.
-  - type: input
-    id: component
-    attributes:
-      label: Component
-      description: The `component` value from the report, for example `skills/evidence-snapshots`, or `unlisted`.
-    validations:
-      required: true
-  - type: input
-    id: component-version
-    attributes:
-      label: Component version
-      description: The `component_version` value from the report, or `unknown`.
+        Write the report with the `kit-report` skill in your project. It saves a `KR-NNN-<slug>.md` file in your kit reports folder (default `docs/kit-reports/`). Paste the whole file, front matter included, into the box below. Please check it holds no private details before submitting.
   - type: textarea
-    id: kit-files
+    id: report
     attributes:
-      label: Kit files
-      description: One line per file, path and git blob hash (from `git hash-object <path>`).
-  - type: input
-    id: source
-    attributes:
-      label: Source
-      description: Your project name, or `withheld`.
-      placeholder: withheld
-  - type: textarea
-    id: what-happened
-    attributes:
-      label: What happened
+      label: Report
+      description: The full contents of the report file.
     validations:
       required: true
   - type: textarea
-    id: what-was-expected
+    id: notes
     attributes:
-      label: What was expected
-    validations:
-      required: true
-  - type: textarea
-    id: steps-to-reproduce
-    attributes:
-      label: Steps to reproduce
-    validations:
-      required: true
-  - type: textarea
-    id: suggested-fix
-    attributes:
-      label: Suggested fix
-      description: Optional.
-  - type: textarea
-    id: project-context
-    attributes:
-      label: Project context
-      description: Only what is needed to understand the problem, with private details removed.
+      label: Anything else
+      description: Optional. Anything you want to add that is not in the report.

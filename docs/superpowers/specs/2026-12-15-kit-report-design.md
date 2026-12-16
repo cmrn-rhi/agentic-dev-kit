@@ -93,7 +93,7 @@ If the component is not in the manifest (for example a kit file the project edit
 Two routes, both explained in the project folder's README and in full in the kit inbox README:
 
 1. **Pull request (primary).** Copy the report file into `docs/kit-reports/inbox/` in agentic-dev-kit and open a pull request. For the user this is just copying the file in and committing in GitHub Desktop. For others it is fork, add, pull request. The inbox file name gains a date and source prefix to avoid collisions across projects: `YYYY-MM-DD-<source>-KR-NNN-<slug>.md` (`withheld` when the source is withheld).
-2. **Issue form (alternative).** `.github/ISSUE_TEMPLATE/kit-report.yml` in agentic-dev-kit, with fields mirroring the report sections (component, version, what happened, expected, steps, suggested fix, context), so the report file can be pasted in section by section.
+2. **Issue form (alternative).** `.github/ISSUE_TEMPLATE/kit-report.yml` in agentic-dev-kit, with one required box for the whole report file (front matter included) and one optional "Anything else" box. Labelled `bug` (an existing label). *(Revised 2026-12-15 at the user's request: the first version had one box per section, which asked too much when the file already holds everything.)*
 
 After submitting, the user (or the agent, when told the URL) sets `submitted:` to the pull request or issue URL in the project's report.
 
