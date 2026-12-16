@@ -4,7 +4,7 @@ argument-hint: "[component-name]"
 ---
 <!-- version: 1.0.0 | updated: 2026-12-15 -->
 
-Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and transparently. **Never run `git commit` or `git push`**, and **never overwrite** project-owned files (`CLAUDE.md`, `README.md`, `HANDOFF.md`, `.claude/settings.json`, `.claude/settings.local.json`, or existing `evidence-snapshots/`).
+Synchronize `.claude/` workflow components from `agentic-dev-kit` cleanly and transparently. **Never run `git commit` or `git push`**, and **never overwrite** project-owned files (`CLAUDE.md`, `README.md`, `HANDOFF.md`, `.claude/settings.json`, `.claude/settings.local.json`, existing `evidence-snapshots/`, or the kit reports folder (`Kit reports:` in `CLAUDE.md`)).
 
 ## Steps
 
