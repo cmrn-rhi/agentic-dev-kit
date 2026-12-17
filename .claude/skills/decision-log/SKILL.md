@@ -2,8 +2,8 @@
 name: decision-log
 description: Record, look up, and convert project decisions in a checked TSV decision log (what is decided now, why, and what it replaced). Use when the user says "record this decision", "log that", "what did we decide about X", during /wrap-up's decision check, or when asked to convert, tidy, or check an existing decision log (TSV or decisions written as sections of a design doc).
 metadata:
-  version: "1.0.0"
-  updated: "2026-12-15"
+  version: "1.1.0"
+  updated: "2026-12-17"
 ---
 
 # Decision Log
@@ -44,13 +44,15 @@ Exit 0 = no errors (warnings allowed), 1 = errors, 2 = file or config unreadable
    the user accepted, `agent` only for calls the user delegated. If
    `.claude/decision-log.json` lists people, use their names as the reference describes.
 4. Write only after the user confirms. Append new rows at the bottom; the only in-place
-   edits allowed are the old row's `status`, wording fixes, and `notes_editable`.
+   edits allowed are the old row's `status`, wording fixes, `notes_editable`, and
+   approving a `proposed` row unchanged (the reference's Rule 6).
 5. Run the checker and fix anything it reports before moving on.
 
 ## Step 3: Look up decisions
 
 - "What did we decide about X?" → run `--current` and answer from it.
-- Open questions → run `--open`.
+- Open questions and proposed decisions awaiting approval → run `--open` (proposed rows
+  are marked `(proposed)`). Resolve them by the reference's Rule 6.
 - Open a row's `source` only when the user needs the reasoning.
 - Never read the whole log into context when a view answers the question.
 
@@ -68,6 +70,11 @@ Follow "Conversion" in the reference exactly. In short:
    `<name>.conversion-report.md` next to it.
 2. Never renumber an ID.
 3. List everything you were unsure about first in the report.
-4. Run the checker on the converted file; it must exit 0 before you ask for approval.
-5. After the user approves, adopt it as the reference describes; the user commits in
+4. Run the checker on the converted file; it must exit 0.
+5. Then have it independently reviewed (a fresh subagent where available, otherwise a
+   separate pass that re-reads the files), as the reference's "Independent review"
+   describes: standing parts of superseded rows, links hidden in prose, and nothing lost.
+   Fix what it finds, re-run the checker, and add the findings to the report before you
+   ask for approval.
+6. After the user approves, adopt it as the reference describes; the user commits in
    GitHub Desktop.

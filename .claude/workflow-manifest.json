@@ -5,23 +5,23 @@
   "template_raw_manifest_url": "https://raw.githubusercontent.com/cmrn-rhi/agentic-dev-kit/main/.claude/workflow-manifest.json",
   "check_on_startup": true,
   "components": {
-    "commands/resume": {
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+    "commands/warm-up": {
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "files": [
-        ".claude/commands/resume.md"
+        ".claude/commands/warm-up.md"
       ]
     },
     "commands/wrap-up": {
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "files": [
         ".claude/commands/wrap-up.md"
       ]
     },
     "commands/sync-workflow": {
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "files": [
         ".claude/commands/sync-workflow.md"
       ]
@@ -34,8 +34,8 @@
       ]
     },
     "scripts/check-workflow-updates": {
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "files": [
         ".claude/scripts/check_workflow_updates.py",
         ".claude/scripts/tests/test_check_workflow_updates.py"
@@ -50,8 +50,8 @@
       ]
     },
     "skills/decision-log": {
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "files": [
         ".claude/skills/decision-log/SKILL.md",
         ".claude/skills/decision-log/references/decision-log-schema.md",
@@ -65,6 +65,15 @@
       "files": [
         ".claude/skills/kit-report/SKILL.md",
         ".claude/skills/kit-report/references/report-schema.md"
+      ]
+    }
+  },
+  "retired": {
+    "commands/resume": {
+      "replaced_by": "commands/warm-up",
+      "since": "2026-12-17",
+      "files": [
+        ".claude/commands/resume.md"
       ]
     }
   }

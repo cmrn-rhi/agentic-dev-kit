@@ -7,6 +7,21 @@ updates via `/sync-workflow`.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and each component uses Semantic Versioning in `.claude/workflow-manifest.json`.
 
+## [1.1.0] - 2026-12-17
+
+First release after real use (spec-curation-scripts). From here on, every change to a shipped component bumps its version (D016).
+
+### Added
+- `commands/warm-up` (`1.1.0`): the session opener, renamed from `commands/resume` (`1.0.0`), which Claude Code's built-in `/resume` can take over. Now also lists `(proposed)` decisions. (kit report spec-curation-scripts KR-001)
+- `workflow-manifest.json` gains a `retired` section; `commands/resume` is retired, replaced by `commands/warm-up`. Kit tests guard against command or skill names that match Claude Code built-ins and against components removed without a `retired` entry.
+
+### Changed
+- `scripts/check-workflow-updates` (`1.1.0`): reports retired components a project still has, with their replacement.
+- `commands/sync-workflow` (`1.1.0`): lists retired components and, on approval, deletes their files (only under `.claude/`, never project-owned) and manifest entries.
+- `commands/wrap-up` (`1.1.0`): drafted decisions go in the log as `proposed`; approved ones are resolved by the decision-log skill's Rule 6.
+- `skills/decision-log` (`1.1.0`): `proposed` status for a drafted decision awaiting approval (its `supersedes` is pending until approval; the checker now reads a row's status to decide whether its `supersedes` is in effect, so a rejected proposal never retires a decision; `--open` lists it marked `(proposed)`; the summary line counts it), Rule 6 on resolving `proposed` and `open` rows, and drafts files merged as `proposed` on conversion. (kit report spec-curation-scripts KR-002)
+- `skills/decision-log` (`1.1.0`): conversion ends with an independent review (standing parts of superseded rows, links written in prose, nothing lost) before the user is asked to approve; `adopt-repo` asks the same for any other file it converts. (kit report spec-curation-scripts KR-003)
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

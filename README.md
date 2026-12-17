@@ -13,7 +13,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 | --- | --- |
 | `CLAUDE.md` | Starter project instructions: layout declaration, commit vocabulary, scope glossary, and hard rules loaded by Claude Code. |
 | `CHANGELOG.md` | Release history for commands, skills, and templates so downstream repos can review changes before syncing. |
-| `.claude/commands/resume.md` | `/resume` — Plan-mode session opener that reads `CLAUDE.md` + `HANDOFF.md`, verifies Git state, surfaces updates, and proposes Next Action #1. |
+| `.claude/commands/warm-up.md` | `/warm-up` — Plan-mode session opener that reads `CLAUDE.md` + `HANDOFF.md`, verifies Git state, surfaces updates, and proposes Next Action #1. |
 | `.claude/commands/wrap-up.md` | `/wrap-up` — End-of-session check: Git hygiene, decision log prompt, Evidence Snapshot trigger, `HANDOFF.md` refresh, GitHub Desktop commit draft, and `/compact` vs `/clear` guidance. |
 | `.claude/commands/sync-workflow.md` | `/sync-workflow` — Interactive updater that compares local `.claude/` versions against `agentic-dev-kit`, shows `CHANGELOG.md`, and pulls approved files for review/commit in GitHub Desktop. |
 | `.claude/commands/setup-repo.md` | `/setup-repo`: one-time setup for a repo created from this template. Kit-only; removes itself when finished and is not in the manifest. |
@@ -28,7 +28,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 
 ## Commands
 
-- **`/resume`**: run at the start of every session, in Plan mode. Reads `CLAUDE.md` and the active `HANDOFF.md`, checks Git state, mentions available kit updates, and proposes Next Action #1.
+- **`/warm-up`**: run at the start of every session, in Plan mode. Reads `CLAUDE.md` and the active `HANDOFF.md`, checks Git state, mentions available kit updates, and proposes Next Action #1.
 - **`/wrap-up`**: run to end or checkpoint a session. Checks Git hygiene, prompts for decision log and Evidence Snapshot entries, refreshes `HANDOFF.md`, drafts a GitHub Desktop commit Summary and Description, and advises `/compact` vs `/clear`. It never commits.
 - **`/sync-workflow`**: run when the startup check reports newer kit versions, or whenever you want to look. Compares your `.claude/` components with `agentic-dev-kit`, shows the `CHANGELOG.md` entries, and pulls only the files you approve, for review in GitHub Desktop.
 - **`/setup-repo`**: run once in a repository freshly created with **Use this template**. Asks a few questions, clears the kit's own history, fills in `CLAUDE.md`, writes a starter README, `HANDOFF.md` and an empty decision log, then removes itself and `.claude/setup/`. Kit-only: not in `workflow-manifest.json` and never synced to project repos.
@@ -62,7 +62,7 @@ Repository: https://github.com/cmrn-rhi/agentic-dev-kit
 
 ## Daily session rhythm
 
-1. **Start in Plan mode** and run `/resume` (or `/resume <subproject>` in multi-subproject repos).
+1. **Start in Plan mode** and run `/warm-up` (or `/warm-up <subproject>` in multi-subproject repos).
 2. **Work on a dedicated branch** (one branch per feature or subproject). Before risky migrations or major refactors, right-click the clean commit in GitHub Desktop **History → Create Tag...** to create a rollback checkpoint.
 3. **Control context deliberately:** Keep autocompact high (e.g., 1M) as a safety net against surprise mid-task compaction, and run `/compact <focus>` or `/clear` yourself at clean boundaries.
 4. **End or checkpoint with `/wrap-up`:**

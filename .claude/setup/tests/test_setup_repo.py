@@ -200,7 +200,7 @@ class SetupRepoTests(unittest.TestCase):
                 os.chdir(old)
         lines = out.getvalue().splitlines()
         self.assertEqual(code, 0)
-        self.assertIn(".claude/commands/resume.md", lines)
+        self.assertIn(".claude/commands/warm-up.md", lines)
         self.assertNotIn("CHANGELOG.md", lines)
         self.assertNotIn(".claude/setup/setup_repo.py", lines)
         self.assertEqual(lines, ships_list(DEFAULT_ROOT, load_labels(KIT_FILES)))
@@ -392,6 +392,51 @@ class SetupRepoTests(unittest.TestCase):
                     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
                         self.assertEqual(main(["remove-history", "--root", str(root)]), 2)
             self.assertIn("run it again", err.getvalue())
+
+
+# Claude Code's built-in slash commands. A kit command or skill with one of these names
+# can be shadowed by the built-in. Extend this set when Claude Code adds commands.
+BUILT_IN_COMMANDS = {
+    "add-dir", "agents", "bug", "clear", "compact", "config", "context", "cost", "doctor",
+    "exit", "export", "feedback", "help", "hooks", "ide", "init", "install-github-app",
+    "login", "logout", "mcp", "memory", "model", "permissions", "plugin", "pr-comments",
+    "release-notes", "resume", "review", "rewind", "security-review", "status",
+    "statusline", "terminal-setup", "todos", "upgrade", "usage", "vim",
+}
+
+# Every component key the kit has ever shipped. Adding a component means adding it here;
+# removing one means moving it to the manifest's "retired" section.
+EVER_SHIPPED = {
+    "commands/resume", "commands/warm-up", "commands/wrap-up", "commands/sync-workflow",
+    "templates/handoff", "scripts/check-workflow-updates", "skills/evidence-snapshots",
+    "skills/decision-log", "skills/kit-report",
+}
+
+
+class KitNamesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.manifest = json.loads(KIT_MANIFEST.read_text(encoding="utf-8"))
+
+    def test_no_command_or_skill_uses_built_in_name(self) -> None:
+        claude = DEFAULT_ROOT / ".claude"
+        names = {f.stem for f in (claude / "commands").glob("*.md")}
+        names |= {d.name for d in (claude / "skills").iterdir() if d.is_dir()}
+        self.assertEqual(names & BUILT_IN_COMMANDS, set())
+
+    def test_retired_not_current_and_files_gone(self) -> None:
+        retired = self.manifest.get("retired", {})
+        self.assertIsInstance(retired, dict)
+        for name, info in retired.items():
+            self.assertNotIn(name, self.manifest["components"])
+            self.assertRegex(info["since"], r"^\d{4}-\d{2}-\d{2}$")
+            for f in info["files"]:
+                self.assertFalse((DEFAULT_ROOT / f).exists(), f"{name}: {f} still exists")
+
+    def test_every_shipped_component_current_or_retired(self) -> None:
+        current = set(self.manifest["components"])
+        retired = set(self.manifest.get("retired", {}))
+        self.assertTrue(current.isdisjoint(retired))
+        self.assertEqual(current | retired, EVER_SHIPPED)
 
 
 if __name__ == "__main__":

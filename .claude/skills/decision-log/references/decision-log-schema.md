@@ -30,7 +30,7 @@ alone and the checker lists them in its summary.
 | `reason` | yes | Why, in one or two sentences. |
 | `cost_if_wrong` | no | What breaks, or what it costs, if this turns out wrong. |
 | `decided_by` | yes | `human`, `agent-accepted` (Claude proposed, a person accepted), `agent` (Claude decided within delegated authority), or custom names (below). (checked) |
-| `status` | yes | `open`, `decided`, `superseded`, `withdrawn`. (checked) |
+| `status` | yes | `open`, `proposed`, `decided`, `superseded`, `withdrawn`. (checked) |
 | `supersedes` | no | IDs this row replaces, space-separated. (checked) |
 | `related` | no | IDs this row cites without changing them, space-separated. (checked) |
 | `notes_editable` | no | Follow-ups and qualifiers ("curator to inspect example results", "current setup"). Anyone may edit or clear it at any time. |
@@ -51,9 +51,22 @@ name (in place of `human`) or `agent-accepted:<name>` (who accepted Claude's pro
 ### Status meanings
 
 - `open` — a question recorded but not decided; the row states the question and options.
+- `proposed` — an answer drafted and waiting for approval; the row states the decision as
+  it would stand. `decided_by` here means who drafted it (usually `agent`) until approval.
+  Its `supersedes` names what it would replace; those rows stay in force (`decided`)
+  until it is approved.
 - `decided` — in force.
 - `superseded` — replaced by a later row whose `supersedes` names this ID.
-- `withdrawn` — dropped without replacement; explain why in a new row or in `source`.
+- `withdrawn` — dropped, or a proposal that never took effect as written; explain why in
+  `notes_editable`, `source` or a new row.
+
+**A row's status decides whether its `supersedes` is in effect** (checked):
+
+| status of the row | its `supersedes` | rows it names must be |
+| --- | --- | --- |
+| `decided`, `superseded` | in effect (or was) | `superseded` |
+| `proposed` | pending approval | still in force, unless another row supersedes them |
+| `withdrawn` | no longer in effect, kept as a record | either (a dropped replacement does not restore what it replaced) |
 
 ## Rules
 
@@ -66,9 +79,23 @@ name (in place of `human`) or `agent-accepted:<name>` (who accepted Claude's pro
    `notes_editable` may change freely.
 4. **Confirm before writing.** Show the exact rows; write after the user agrees.
 5. **Run the checker after every write.**
+6. **Resolving `proposed` and `open` rows** (the in-place edits are an exception to Rule 3).
+   - **Approved as written:** edit the `proposed` row in place: `status` → `decided`;
+     `decided_by` → who approved (`agent-accepted`, `human`, or a custom name); the
+     approval date in `notes_editable`. Every row it names in `supersedes` → `superseded`.
+   - **Approved with changes:** the proposal → `withdrawn` (it never took effect as
+     written), with "approved with changes as Dnnn" in `notes_editable`. A new row states
+     the decision as approved; its `supersedes` names every row it actually replaces, and
+     its `related` names the proposal. It restates whatever still stands (Rule 2).
+   - **Rejected:** the proposal → `withdrawn`; its `supersedes` stays as a record, and the
+     rows it named stay in force.
+   - **An `open` question answered:** a new row with the answer that supersedes the open
+     row (and anything else it replaces). A question dropped → `withdrawn`.
+   Keep proposals in the log, not in a separate file, so their IDs never collide.
 
-Checked link rules: every `supersedes`/`related` ID exists; a superseded row is named by
-some `supersedes` and vice versa; no row supersedes itself, a higher or equal ID, or a
+Checked link rules: every `supersedes`/`related` ID exists; a row named by a `decided`
+or `superseded` row's `supersedes` is `superseded`, and a `superseded` row is named by
+one of those (or by a `withdrawn` row's); no row supersedes itself, a higher or equal ID, or a
 later-dated row; no cycles.
 
 ## Cross-log citations
@@ -97,7 +124,29 @@ Conversion is a reviewed proposal. Nothing is replaced until the user approves.
   the target path in `CLAUDE.md`, e.g. `decisions.converted.tsv`).
 - `<name>.conversion-report.md` — every change, using the report template below.
 
-The checker must exit 0 on the converted file before you ask for review.
+The checker must exit 0 on the converted file, and the independent review below must be
+done, before you ask for review.
+
+### Independent review (before asking for approval)
+
+The checker cannot see a standing rule that was dropped or a supersession written only in
+prose, and the person who converted the log tends to confirm their own reading. So, after
+the checker exits 0, have the conversion reviewed by a fresh reviewer: a subagent given
+only the original, the converted file, the report and this reference; where no subagent
+is available, a separate pass that re-reads those files instead of relying on memory of
+the conversion. It checks at least:
+
+1. **Standing parts.** For every row that is `superseded` in the converted file, quote
+   side by side what still stood of it and the current row that restates it, or say why
+   nothing stands. A claim that a later row restates it must be shown, not assumed.
+2. **Links in prose.** Search every text cell and status in the original for
+   "supersede", "replace", "amend", "override", "instead of", "see D…", "per D…" and
+   similar. Each hit is either a link in `supersedes`/`related` or listed under Unsure.
+3. **Nothing lost.** Every kept cell is byte-identical to the original (compare with a
+   script, not by eye); encoding, quoting and line endings are as the schema requires.
+
+Fix what it finds, run the checker again, and list its findings and what you did about
+them under `## Independent review` in the report.
 
 ### From a TSV log
 
@@ -106,6 +155,9 @@ The checker must exit 0 on the converted file before you ask for review.
 - `status`:
   - `decided…` and `implemented` → `decided`
   - `open` → `open`
+  - `proposed`, `draft`, `pending approval` and the like → `proposed`. Rows kept in a
+    separate drafts file are merged into the converted log as `proposed` (keep their
+    IDs; list each under Unsure).
   - `superseded by Dxxx` → `superseded`, and add this ID to `Dxxx`'s `supersedes`
   - Anything after the base value (`decided; curator to inspect example results`,
     `decided (current setup)`, `decided; extended 2026-11-30 (…)`) moves to
@@ -159,6 +211,10 @@ Converted <date>. Rows: <n original> → <n converted> (<k> new restating rows).
 
 ## Unsure (review first)
 - <ID>: <what is uncertain and what you chose>
+
+## Independent review
+- Reviewer: <subagent | separate pass>
+- <finding>: <what changed, or why nothing did>
 
 ## Status mappings
 | id | old status | new status | moved to notes_editable |

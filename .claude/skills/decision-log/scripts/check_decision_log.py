@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# version: 1.0.0 | updated: 2026-12-15
+# version: 1.1.0 | updated: 2026-12-17
 """Read-only checker for decision logs in the decision-log skill's TSV format.
 
 Usage:
@@ -36,7 +36,7 @@ ALL_COLUMNS: list[str] = [
     "source",
 ]
 REQUIRED_COLUMNS: list[str] = ["id", "date", "area", "decision", "reason", "decided_by", "status"]
-STATUSES: tuple[str, ...] = ("open", "decided", "superseded", "withdrawn")
+STATUSES: tuple[str, ...] = ("open", "proposed", "decided", "superseded", "withdrawn")
 DEFAULT_DECIDED_BY: tuple[str, ...] = ("human", "agent-accepted", "agent")
 LONG_DECISION_CHARS = 600
 CONFIG_RELATIVE = Path(".claude") / "decision-log.json"
@@ -235,7 +235,12 @@ def check_links(log: Log) -> list[Finding]:
         if ID_RE.match(rid) and rid not in by_id:
             by_id[rid] = row
 
+    # A row's status decides whether its supersedes is in effect: decided and superseded
+    # rows replaced what they name; a proposed row only would (pending approval); a
+    # withdrawn row no longer counts, so what it names may be in force or superseded.
     superseded_by: dict[str, list[str]] = {}
+    pending_by: dict[str, list[str]] = {}
+    withdrawn_by: dict[str, list[str]] = {}
     edges: dict[str, list[str]] = {}
     for rid, row in by_id.items():
         for column in ("supersedes", "related"):
@@ -255,7 +260,13 @@ def check_links(log: Log) -> list[Finding]:
                     findings.append(Finding("ERROR", row.line, rid, f"{column} names {ref}, which is not in this log"))
                     continue
                 if column == "supersedes":
-                    superseded_by.setdefault(ref, []).append(rid)
+                    link_status = row.cells.get("status", "")
+                    if link_status == "proposed":
+                        pending_by.setdefault(ref, []).append(rid)
+                    elif link_status == "withdrawn":
+                        withdrawn_by.setdefault(ref, []).append(rid)
+                    else:
+                        superseded_by.setdefault(ref, []).append(rid)
                     edges.setdefault(rid, []).append(ref)
                     target = by_id[ref]
                     if _id_number(rid) <= _id_number(ref):
@@ -271,8 +282,13 @@ def check_links(log: Log) -> list[Finding]:
         if rid in superseded_by and status != "superseded":
             findings.append(Finding("ERROR", row.line, rid,
                                     f"superseded by {', '.join(superseded_by[rid])} but status is '{status}'"))
-        if status == "superseded" and rid not in superseded_by:
-            findings.append(Finding("ERROR", row.line, rid, "status is 'superseded' but no row supersedes it"))
+        if status == "superseded" and rid not in superseded_by and rid not in withdrawn_by:
+            if rid in pending_by:
+                findings.append(Finding("ERROR", row.line, rid,
+                                        f"status is 'superseded' but only proposed rows ({', '.join(pending_by[rid])}) "
+                                        "name it; it stays in force until one is approved"))
+            else:
+                findings.append(Finding("ERROR", row.line, rid, "status is 'superseded' but no row supersedes it"))
 
     for cycle in _find_cycles(edges):
         first = by_id[cycle[0]]
@@ -327,11 +343,14 @@ def current_view(log: Log) -> str:
 
 
 def open_view(log: Log) -> str:
-    rows = [r for r in log.rows if r.cells.get("status") == "open"]
+    rows = [r for r in log.rows if r.cells.get("status") in ("open", "proposed")]
     if not rows:
         return "No open decisions."
     return "\n".join(
-        f"{r.cells.get('id', '')} [{r.cells.get('area', '')}] {r.cells.get('decision', '')}" for r in rows
+        f"{r.cells.get('id', '')} [{r.cells.get('area', '')}]"
+        + (" (proposed)" if r.cells.get("status") == "proposed" else "")
+        + f" {r.cells.get('decision', '')}"
+        for r in rows
     )
 
 
@@ -364,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a decision log (read-only).")
     parser.add_argument("log", type=Path, help="path to the decision log TSV")
     parser.add_argument("--current", action="store_true", help="list decisions in force, by area")
-    parser.add_argument("--open", action="store_true", help="list open questions")
+    parser.add_argument("--open", action="store_true", help="list open questions and proposed decisions")
     parser.add_argument("--config", type=Path, default=None,
                         help="decision-log.json with custom people (default: search up to the repo root)")
     try:

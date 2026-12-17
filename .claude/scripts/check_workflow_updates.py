@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# version: 1.0.0 | updated: 2026-12-15
+# version: 1.1.0 | updated: 2026-12-17
 """Read-only SessionStart check comparing local .claude/workflow-manifest.json
 against the upstream agentic-dev-kit manifest. Never modifies files.
 """
@@ -75,6 +75,17 @@ def compare_components(local: dict, remote: dict) -> list[str]:
         l_ver = str(local_comps[name].get("version", "0.0.0"))
         if parse_semver(r_ver) > parse_semver(l_ver):
             updates.append(f"- {name}: {l_ver} -> {r_ver} (updated {r_upd})")
+
+    retired = remote.get("retired")
+    if isinstance(retired, dict):
+        for name, info in sorted(retired.items()):
+            if name not in local_comps:
+                continue  # skipped or not, an installed retired component is reported
+            replaced_by = info.get("replaced_by") if isinstance(info, dict) else None
+            if isinstance(replaced_by, str) and replaced_by:
+                updates.append(f"- {name}: RETIRED (replaced by {replaced_by})")
+            else:
+                updates.append(f"- {name}: RETIRED")
     return updates
 
 
@@ -115,7 +126,7 @@ def main() -> int:
 
     if updates:
         repo_label = template_repo or url
-        print("[Workflow update check] Newer skill/command versions are available in agentic-dev-kit:")
+        print("[Workflow update check] agentic-dev-kit has updates for this repo's .claude/ components:")
         for line in updates:
             print(line)
         print(f"Source: {repo_label}")

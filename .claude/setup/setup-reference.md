@@ -1,4 +1,4 @@
-<!-- version: 1.0.0 | updated: 2026-12-15 -->
+<!-- version: 1.1.0 | updated: 2026-12-17 -->
 # Setup reference (shared by `/setup-repo` and `adopt-repo`)
 
 Shared wording and steps. Both setup tools refer to the sections below by name, so the text lives in one place. Kit-only: removed from project repos.
@@ -14,7 +14,7 @@ Show this text to the user, as written, before asking which layout they want:
 > interfaces, or form parts of a larger system. Each module keeps its own handoff and
 > decision log. Choose this when modules evolve together, exchange inputs and outputs, or
 > are meant to be chained or combined. The benefit is that changes across modules can be
-> committed together in one commit. The cost: `/resume` asks which module you're working
+> committed together in one commit. The cost: `/warm-up` asks which module you're working
 > on, and every commit needs a scope. If projects only share a topic or an owner, use
 > separate repos.
 
@@ -77,5 +77,5 @@ License: <MIT | Apache-2.0 | CC-BY-4.0 | not chosen yet>
 
 ## Working with Claude
 
-This repository is set up for Claude Code. Start with `CLAUDE.md` for the project's rules and conventions, and see `.claude/` for the session commands (`/resume`, `/wrap-up`, `/sync-workflow`) and skills.
+This repository is set up for Claude Code. Start with `CLAUDE.md` for the project's rules and conventions, and see `.claude/` for the session commands (`/warm-up`, `/wrap-up`, `/sync-workflow`) and skills.
 ```

@@ -1,10 +1,10 @@
 ---
-description: Start or resume a session in Plan mode by reading CLAUDE.md, the active HANDOFF.md, and current Git state.
+description: Warm up a session in Plan mode by reading CLAUDE.md, the active HANDOFF.md, and current Git state.
 argument-hint: "[subproject]"
 ---
-<!-- version: 1.0.0 | updated: 2026-12-15 -->
+<!-- version: 1.1.0 | updated: 2026-12-17 -->
 
-Resume work cleanly in **Plan mode** (do not edit any files until the user approves the plan).
+Warm up cleanly in **Plan mode** (do not edit any files until the user approves the plan).
 
 ## Steps
 
@@ -24,7 +24,7 @@ Resume work cleanly in **Plan mode** (do not edit any files until the user appro
 3. **Load minimal active context:**
    - Read the target `HANDOFF.md` and (if `multi-subproject`) `<subproject>/README.md`.
    - Do **not** load full historical design docs or all evidence snapshots unless needed for Next Action #1.
-   - If the decision log is a `.tsv`, run `python .claude/skills/decision-log/scripts/check_decision_log.py <log>`. Exit 3 means it is not in the skill's format yet: mention once that it can be converted. Otherwise include its summary line in the briefing, and add `--open` rows only if they bear on Next Action #1. Never read the whole log.
+   - If the decision log is a `.tsv`, run `python .claude/skills/decision-log/scripts/check_decision_log.py <log>`. Exit 3 means it is not in the skill's format yet: mention once that it can be converted. Otherwise include its summary line in the briefing, and add `--open` rows (open questions and `(proposed)` decisions awaiting approval) only if they bear on Next Action #1. Never read the whole log.
    - Read `Kit reports:` from `CLAUDE.md` (the first backticked path, ignoring any trailing comment; default `docs/kit-reports/`). If that folder exists and this is not the kit itself (both `.claude/setup/kit-files.json` and `docs/kit-reports/inbox/` exist), count the `*_KR-*.md` files whose front matter has `submitted: no`. If any, add one line to the briefing ("N kit reports not yet submitted"). Do not read the reports' bodies.
 
 4. **Verify Git ground truth:**

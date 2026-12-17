@@ -202,8 +202,47 @@ class LoadAndRowTests(TmpCase):
     def test_bad_status_errors(self):
         findings = self.all_findings(load_log(write_log(self.tmp, [valid_row(status="Decided")])))
         self.assertEqual(levels(findings), ["ERROR"])
-        for word in ("open", "decided", "superseded", "withdrawn"):
+        for word in ("open", "proposed", "decided", "superseded", "withdrawn"):
             self.assertIn(word, findings[0].message)
+
+    def test_proposed_status_is_valid(self):
+        findings = self.all_findings(load_log(write_log(self.tmp, [valid_row(status="proposed")])))
+        self.assertEqual(findings, [])
+
+    # A row's status decides whether its supersedes is in effect: decided/superseded rows
+    # replaced what they name; proposed rows would replace it (pending); withdrawn rows
+    # no longer count, so what they name may be in force or superseded.
+    def full(self, rows):
+        log = load_log(write_log(self.tmp, rows))
+        return check_rows(log, []) + check_links(log)
+
+    def test_proposed_row_names_what_it_would_replace(self):
+        rows = [valid_row("D001"), valid_row("D002", status="proposed", supersedes="D001")]
+        self.assertEqual(self.full(rows), [])
+
+    def test_proposal_alone_does_not_justify_superseded(self):
+        rows = [valid_row("D001", status="superseded"), valid_row("D002", status="proposed", supersedes="D001")]
+        findings = self.full(rows)
+        self.assertEqual(levels(findings), ["ERROR"])
+        self.assertIn("only proposed", findings[0].message)
+
+    def test_rejected_proposal_leaves_target_in_force(self):
+        rows = [valid_row("D001"), valid_row("D002", status="withdrawn", supersedes="D001")]
+        self.assertEqual(self.full(rows), [])
+
+    def test_withdrawn_replacement_may_leave_target_superseded(self):
+        rows = [valid_row("D001", status="superseded"), valid_row("D002", status="withdrawn", supersedes="D001")]
+        self.assertEqual(self.full(rows), [])
+
+    def test_proposal_approved_with_changes(self):
+        rows = [valid_row("D001", status="superseded"),
+                valid_row("D002", status="withdrawn", supersedes="D001"),
+                valid_row("D003", supersedes="D001", related="D002")]
+        self.assertEqual(self.full(rows), [])
+
+    def test_proposal_approved_as_written(self):
+        rows = [valid_row("D001", status="superseded"), valid_row("D002", supersedes="D001")]
+        self.assertEqual(self.full(rows), [])
 
     def test_decided_by_defaults_and_people(self):
         log = load_log(write_log(self.tmp, [valid_row(decided_by="curator")]))
@@ -321,6 +360,12 @@ class CliTests(TmpCase):
         text = open_view(load_log(write_log(self.tmp, [valid_row("D066", status="open", area="menus")])))
         self.assertIn("D066 [menus]", text)
 
+    def test_open_view_lists_proposed_marked(self):
+        rows = [valid_row("D001", status="open"), valid_row("D002", status="proposed", area="menus")]
+        text = open_view(load_log(write_log(self.tmp, rows)))
+        self.assertIn("D001 [", text)
+        self.assertIn("D002 [menus] (proposed)", text)
+
     def test_summary_line(self):
         rows = [valid_row("D001", status="open"),
                 valid_row("D002", status="superseded"),
@@ -328,7 +373,7 @@ class CliTests(TmpCase):
         log = load_log(write_log(self.tmp, rows))
         self.assertEqual(
             summary(log, []),
-            "3 rows: open 1, decided 1, superseded 1, withdrawn 0; latest D010; 0 errors, 0 warnings",
+            "3 rows: open 1, proposed 0, decided 1, superseded 1, withdrawn 0; latest D010; 0 errors, 0 warnings",
         )
 
     def test_summary_lists_extra_columns(self):
