@@ -25,6 +25,6 @@ Reports are written by the `kit-report` skill (see `.claude/skills/kit-report/re
 | 2026-12-15_adk-trial-1_KR-001_cc-by-not-in-github-picker.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | `14e248f` |
 | 2026-12-15_adk-trial-1_KR-002_license-commit-order-unstated.md | unlisted (setup-reference) | 2026-12-15 | pr | fixed | `14e248f` |
 | 2026-12-15_adk-trial-1_KR-003_inbox-filename-manual-and-hard-to-read.md | skills/kit-report | 2026-12-15 | pr | fixed | `14e248f` |
-| 2026-12-17_spec-curation-scripts_KR-001_resume-shadowed-by-built-in.md | commands/resume | 2026-12-17 | direct | fixed | (pending commit) |
-| 2026-12-17_spec-curation-scripts_KR-002_no-status-for-proposed-decisions.md | skills/decision-log | 2026-12-17 | direct | fixed | (pending commit) |
-| 2026-12-17_spec-curation-scripts_KR-003_conversion-needs-independent-review.md | skills/decision-log | 2026-12-17 | direct | fixed | (pending commit) |
+| 2026-12-17_spec-curation-scripts_KR-001_resume-shadowed-by-built-in.md | commands/resume | 2026-12-17 | direct | fixed | `b990066` |
+| 2026-12-17_spec-curation-scripts_KR-002_no-status-for-proposed-decisions.md | skills/decision-log | 2026-12-17 | direct | fixed | `b990066` |
+| 2026-12-17_spec-curation-scripts_KR-003_conversion-needs-independent-review.md | skills/decision-log | 2026-12-17 | direct | fixed | `b990066` |
